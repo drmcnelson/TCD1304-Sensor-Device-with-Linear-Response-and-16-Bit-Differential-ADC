@@ -61,7 +61,8 @@ class GraphicsWindow:
         self.xrange = xrange
         
         if ycols is None:
-            ycols = [np.zeros(nlength)] * ncolumns
+            #ycols = [np.zeros(nlength)] * ncolumns
+            ycols = [np.zeros(nlength) for _ in range(ncolumns)]            
         self.ycols = ycols
                 
         if ylabels is None:
@@ -87,7 +88,12 @@ class GraphicsWindow:
             
         self.history = []
         self.historypointer = 0
-        
+
+        self.xmin_save = None
+        self.xmax_save = None
+        self.ymin_save = None
+        self.ymax_save = None
+                
     def animation( self, interval = 200, blit = True ):
     
         self.fig = plt.figure(self.name)
@@ -112,9 +118,7 @@ class GraphicsWindow:
         for y, label in zip( self.ycols, self.ylabels ):
             ln = self.ax.plot( self.xdata, y,  label=label )
             ln = ln[0]
-            #print( 'ax.plot returned', ln )
             self.lns.append(ln)
-            self.ylabels.append(label)
 
         self.txt = self.ax.text( 0.99, 0.99, '0', horizontalalignment='right', verticalalignment='top', transform=self.ax.transAxes )
 
@@ -183,6 +187,25 @@ class GraphicsWindow:
         
     # ---------------------------------------------------------
     # graph (verb) the passed record
+    def rescale_to_x(self,x):
+
+        self.ax.set_xlim( left=min(x), right=max(x) )
+        self.ax.relim()
+        self.ax.autoscale_view(scalex=False, scaley=True)
+
+        xmin, xmax = self.ax.get_xlim()
+        ymin, ymax = self.ax.get_ylim()
+
+        if (xmin != self.xmin_save) or (xmax != self.xmax_save) \
+           or (ymin != self.ymin_save) or (ymax != self.ymax_save):
+
+            self.xmin_save = xmin
+            self.xmax_save = xmax
+            self.ymin_save = ymin
+            self.ymax_save = ymax
+
+            self.fig.canvas.draw()
+        
     def graphrecord_( self, record ):
 
         ycols, text = record
@@ -194,10 +217,8 @@ class GraphicsWindow:
             for n, y in enumerate( ycols[1:] ):
                 self.lns[n].set_data( x, y )
 
-            self.ax.set_xlim( left=min(x), right=max(x) )
-            self.ax.relim()
-            self.ax.autoscale_view()
-
+            self.rescale_to_x(x)
+            
         elif len(ycols) == 1:
 
             self.lns[0].set_ydata( ycols[0] )
@@ -282,11 +303,11 @@ class GraphicsWindow:
                 ln.set_ydata( y )
             
         if xdata is not None:
+
             for ln in self.lns:
                 ln.set_xdata( xdata )
-            self.ax.set_xlim( left=min(xdata), right=max(xdata) )
-            self.ax.relim()
-            self.ax.autoscale_view()
+                
+            self.rescale_to_x(xdata)
 
         if text is not None:
             self.txt.set_text( text )

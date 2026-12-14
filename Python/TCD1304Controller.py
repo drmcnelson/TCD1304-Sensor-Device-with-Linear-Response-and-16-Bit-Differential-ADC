@@ -65,20 +65,7 @@ import matplotlib.pyplot as plt
 
 import faulthandler
 faulthandler.enable()
-
-try:
-    from TextWindow import TextWindow
-    has_TextWindow = True
-except Exception as e:
-    has_TextWindow = False
     
-try:
-    from GUIWindow import GUIWindow
-    has_GUIWindow = True
-except Exception as e:
-    has_GUIWindow = False
-    print(e)
-
 try:
     from GraphicsWindow import GraphicsWindow
     has_GraphicsWindow = True
@@ -90,15 +77,34 @@ try:
     has_FlexPWMVisualizer = True
 except:
     has_FlexPWMVisualizer = False
+
+try:
+    import tkinter as tk
+    has_tkinter = True
+except:
+    has_tkinter = False
     
 # ----------------------------------------------------------
 try:
     from PulseTimingDevice import PULSETIMINGDEVICE
-    import tkinter as tk
     has_PulseTimingDevice = True
 except:
     has_PulseTimingDevice = False
 
+    
+# ----------------------------------------------------------
+try:
+    from Thermistor import Thermistor
+    has_Thermistor = True
+except ModuleNotFoundError:
+    has_Thermistor = False
+
+try:
+    from BK1688B import BK1688BDevice
+    has_BK1688B = True
+except ModuleNotFoundError:
+    has_BK1688B = False
+    
 # ----------------------------------------------------------
 
 def lineno():
@@ -186,7 +192,7 @@ def parseFlt(s):
         return float(s)
     except Exception as e:
         print( e, s )
-        self.error += 1
+        #self.error += 1
         return None
 
 def parseInt(s):
@@ -194,7 +200,7 @@ def parseInt(s):
         return int(s)
     except Exception as e:
         print( e, s )
-        self.error += 1
+        #self.error += 1
         return None
 
 # -----------------------------------
@@ -248,9 +254,10 @@ class TCD1304DATAFRAME:
         self.sh_period  = 0
         
         self.accumulator_counter = 0
-        self.is_accumulating = False;
+        self.is_accumulating = False
 
         self.adc = None
+        self.adcdata = None
         self.chip_temperature = None
 
         self.error = None
@@ -308,10 +315,15 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
     do_dataput = True
     
     # ----------------------------------------------
-    serialport = serial.Serial( portspec, timeout=1., write_timeout=1. )
+    try:
+        serialport = serial.Serial( portspec, timeout=1., write_timeout=1. )
+    except Exception as e:
+        print("serial port", e)
+        serialport = None
+
     if serialport is None:
-        runflag = 1
-        errorflag = 1
+        runflag.value = 0
+        errorflag.value = 1
         sleep(0.1)
         sys.exit()
         
@@ -321,7 +333,7 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
     # ----------------------------------------------
     dataframe = TCD1304DATAFRAME()
     
-    while runflag:
+    while runflag.value:
 
         # write whatever is waiting to be written
         while not write_empty():
@@ -435,7 +447,7 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
                     while nbytes > 0:
                         nextdata = serialport.read(nbytes)
                         nbytes  -= len(nextdata)
-                        data.append(nextdata)
+                        data += nextdata
 
                     timestamp = datetime.now()
 
@@ -471,7 +483,7 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
                         if scale_offset:
                             data = data - scale_offset
                         
-                        graphics_put( [dataframe.data, text] )
+                        graphics_put( [[dataframe.data], text] )
 
                     else:
                         print("binary32 transfer missing end")
@@ -483,32 +495,25 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
                 elif p[0] == "DATA":
                     ndata = int(p[1])
 
-                    # Read the actual text format data buffer(s)
                     data_buffers = []
-                    while len(data_buffers) < ndata:
-                        data_buffers.append( ser.readline( ) )
+                    timed_out = False
+                    for _ in range(ndata):
+                        raw_sample = readline()
+                        if not raw_sample:
+                            timed_out = True
+                            break
+                        data_buffers.append(raw_sample)
 
                     timestamp = datetime.now()
+                    end_line = readline().decode('utf-8', errors='ignore').strip() if not timed_out else ""
 
-                    # Read the expected end of data message
-                    endbuffer = serialport.read_until( )
-
-                    line  = readline()
-                    line = line.decode('utf-8', errors='ignore').strip()
-
-                    if line.startswith( "END" ):
-
-                        data = []
-                        for buffer in data_buffers:
-                            buffer = buffer.decode('utf-8', errors='ignore').strip()
-                            data.append( int(buffer) )
-
+                    if not timed_out and end_line.startswith("END"):
+                        data = [int(buf.decode('utf-8', errors='ignore').strip()) for buf in data_buffers]
                         dataframe.data = np.array(data)
                         dataframe.timestamp = timestamp
 
-                        # We put the raw data onto the queue
                         if do_dataput:
-                            print( "putting frame counter", dataframe.frame_counter, dataframe.frame_elapsed)
+                            print("putting frame counter", dataframe.frame_counter, dataframe.frame_elapsed)
                             data_put(dataframe)
 
                         # Prepare a record for the graphical display
@@ -518,15 +523,13 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
                         text += '\ncounters: ' + str(dataframe.frame_counter) + '/' + str(dataframe.frame_counts)
                         text += ' ' + str(dataframe.frameset_counter) + str(dataframe.frameset_counts)
                         text += '\n' + dataframe.timestamp.strftime('%Y-%m-%d.%H%M%S.%f')
-                        
-                        graphics_put( [dataframe.data, text] )
 
+                        graphics_put([[dataframe.data], text])
                     else:
-                        print("ascii data transfer missing end")
+                        print("ascii data transfer missing end or timed out")
 
-                    # New data frame (the old one is referenced from the queue!!!)
                     dataframe = TCD1304DATAFRAME(dataframe)
-                    
+
                 # ---------------------------------------                
                 # Mode keywords
                 elif p[0] == "START":
@@ -541,11 +544,11 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
                 # --------------------------------
                 elif p[0] == "FRAMESET":
 
-                    if p[0] == "START":
+                    if p[1] == "START":
 
                         dataframe.frameset_complete = False
 
-                    elif p[0] == "END":
+                    elif p[1] == "END":
 
                         dataframe.frameset_complete = True
 
@@ -643,7 +646,7 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
 
                 elif p[0] == "ACCUMULATOR":
 
-                    dataframe.accumulator_counter = sef.partInt(p[1])
+                    dataframe.accumulator_counter = parseInt(p[1])
 
                 # ---------------------------------------
                 elif p[0] == "ADC":
@@ -652,9 +655,23 @@ def TCD1304port(portspec, writequeue, textqueue, dataqueue, graphicsqueue, runfl
 
                     text_put(line)
 
+                elif p[0] == "ADCDATA":
+
+                    try:
+                        dataframe.adcdata = [float(x) for x in line.split()[1:]]
+                    except Exception as e:
+                        print("parsing adcdata", e)
+
+                    text_put(line)
+
                 elif p[0] == "CHIPTEMPERATURE":
 
                     dataframe.chip_temperature = line
+
+                    try:
+                        dataframe.chip_temperature = float(line.split()[1:])
+                    except Exception as e:
+                        print("parsing chiptemperature", e)
 
                     text_put(line)
 
@@ -728,27 +745,21 @@ class TCD1304CONTROLLER:
 
     _ids = count(0)
     
-    def __init__( self, portspec, readtimeout=1., writetimeout=1., monitor=True, graphics=True, visualizer=True,
+    def __init__( self, portspec, readtimeout=1., writetimeout=1., graphics=True, visualizer=True,
                   graph_by_pixels=False, graph_by_mm=False, xrange=None, yrange=None, graph_ylabel='spectrum',
-                  coefficients=None, gui=False,
+                  coefficients=None,
                   graph_xlabel='wavelength',
                   debug=False ):
 
         
-        if gui and not has_GUIWindow:
-            raise ValueError( "GUI requested, but GUIWindow.py not loaded" )
-            
         if graphics and not has_GraphicsWindow:
             raise ValueError( "Graphics requested, but GraphicsWindow.py not loaded" )
             
-        if monitor and not has_TextWindow:
-            raise ValueError( "Monitor requested, but TextWindow.py not loaded." )
-
         if visualizer and not has_FlexPWMVisualizer:
             raise ValueError( "Visualizer requested, but FlexPWMVisualizer.py not loaded." )
         
         # ------------------------------------------------------------------
-        self.ser = serial.Serial( portspec, timeout=readtimeout, write_timeout=writetimeout )
+        #self.ser = serial.Serial( portspec, timeout=readtimeout, write_timeout=writetimeout )
 
         self.instance = next( self._ids )
         
@@ -766,13 +777,23 @@ class TCD1304CONTROLLER:
         self.monitorWindow = None
         self.monitorqueue = Queue()
         
-        self.GrapichsWindow = None
+        self.GraphicsWindow = None
         self.xdata = None
 
         self.flag = Value( 'i', 1 )
         self.busyflag = Value( 'i', 0 )
                 
         self.pulsetimingdevice = None
+
+        self.bk1688b = None
+        
+        self.thermistor = None
+
+        self.thermistor_T = None
+        self.thermistor_t = None
+
+        self.thermistor_dT = None
+        self.thermistor_dt = None
         
         # Control data processing in reader
         self.baselineflag = Value( 'i', 1 )
@@ -858,27 +879,13 @@ class TCD1304CONTROLLER:
                 self.xlabel = "Position"
 
         # ---------------------------------
-        if xrange is None:
+        if xrange is None and self.xdata is not None:
             xrange = (self.xdata[0],self.xdata[-1])
+
         if yrange is None:
             yrange = (-self.scale_range/20,self.scale_range)
             
-        if gui:
-            # We will want to query these from the device
-            self.GraphicsWindow = GUIWindow( "TCD1304 Controller Data " + portspec,
-                                             xdata = self.xdata,
-                                             xlabel = self.xlabel,
-                                             ycols = [ np.zeros(self.datalength) ],
-                                             yrange = yrange,
-                                             ylabels = [graph_ylabel],
-                                             queue = self.graphicsqueue,
-                                             flag = self.flag,
-                                             parentinstance = self,
-                                             filespec = os.path.join( 'datafile', self.filesuffix ),
-                                             debug = self.debug )
-            self.GraphicsWindow.start( )
-
-        elif graphics:
+        if graphics:
             # We will want to query these from the device
             self.GraphicsWindow = GraphicsWindow( "TCD1304 Controller Data " + portspec,
                                                   xdata = self.xdata,
@@ -890,11 +897,6 @@ class TCD1304CONTROLLER:
                                                   flag = self.flag,
                                                   debug = self.debug )
             self.GraphicsWindow.start( )
-        
-        if monitor:
-            self.monitorthread = Process( target = self.textmonitor, args=(portspec, self.flag ) )
-            self.monitorthread.start()
-
 
         atexit.register(self.exit, None )
 
@@ -906,6 +908,9 @@ class TCD1304CONTROLLER:
         #self.ser.reset_input_buffer()
         #self.ser.close()
 
+        if self.bk1688b:
+            self.bk1688b.close()
+            
         self.readerthread.terminate()        
         self.readerthread.join( )
 
@@ -916,6 +921,7 @@ class TCD1304CONTROLLER:
         if self.GraphicsWindow:
             self.GraphicsWindow.close()
 
+            
     def exit( self, ignored=None ):
         print( self.name + ' exit()' )
         self.write( 'stop' )
@@ -1191,34 +1197,6 @@ class TCD1304CONTROLLER:
 
         return True
             
-    # ===========================================
-    def textmonitor( self, name, flag ):
-
-        print( "text monitor started ", name )
-
-        self.monitorWindow = TextWindow("LCCDSpectrometer Log " + name)
-        print( self.monitorWindow )
-
-        def on_closing():
-            print( 'closed' )
-            flag.value = 0
-        #self.monitorWindow.parent.protocol("WM_DELETE_WINDOW", on_closing)
-        self.monitorWindow.parent.protocol("WM_DELETE_WINDOW", self.monitorWindow.parent.iconify)            
-        
-        def sighandler( a, b ):
-            flag.value = 0
-        signal.signal(signal.SIGINT, sighandler)
-
-        while flag.value:
-            try:
-                line = self.monitorqueue.get(block=False)
-                self.monitorWindow.addline_( line )
-            except Empty:
-                pass
-            self.monitorWindow.update()
-            sleep(0.1)
-        self.monitorWindow.close()
-
     # =============================================================================================
     # enqueue frame to graphics
     def enqueue_dataframes(self, dataframe):
@@ -1550,6 +1528,20 @@ class TCD1304CONTROLLER:
             file.close()
                   
     # =====================================================================
+    def readthermistor(self):
+        resp = self.command("adcs 1000")
+        t = datetime.now()
+        for r in resp:
+            if r.startswith("ADCDATA"):
+                try:
+                    vals = [float(x_) for x_ in r.split()[1:]]
+                    print("got values", vals)
+                except Exception as e:
+                    print(e)
+                return vals[0]
+        return None
+    
+    # =====================================================================
     def commandlineprocessor( self, line, fileprefix=None ):
 
         if not line or not len(line):
@@ -1664,6 +1656,16 @@ class TCD1304CONTROLLER:
                 print("           [\'testscript\', \'0.00\', \'0.30\']" )
                 print("           [\'testscript\', \'0.00\', \'0.40\']" )
                 print( "          etc" )
+                print( "" )
+                if self.thermistor is not None:
+                    print( "   Themistor is loaded" )
+                    print( "       thermistor                                     - report temperature" )
+                    print( "       thermistor wait cooling|warming [secs [Tgoal]] - loop, while cooling or warming" )
+
+                if self.bk1688b is not None:
+                    print( "   BK1688B (programmable swithing supply) is loaded" )
+                    print( "       bk1[668b]                - send command to the bk1668b" )
+                    
                 print( "" )
                 print( "   q[uit]                      - exit the cli program" )
                 print( "" )
@@ -1915,7 +1917,7 @@ class TCD1304CONTROLLER:
 
             try:
                 return self.pulsetimingdevice.commandlineprocessor(line.split(maxsplit=1)[1])
-            except:
+            except Exception as e:
                 print(e)
                 return False
 
@@ -1952,16 +1954,84 @@ class TCD1304CONTROLLER:
                 cnvst.offset = (icg.offA * tick_ns * (2**icg.presc)) + 900
         
                 print(f"Controller calibrated CNVST offset to: {cnvst.offset:.2f} ns")
-                
-            if not tk._default_root:
-                root = tk.Tk()
-                root.withdraw() # This hides the "extra" tiny window
-            top = tk.Toplevel() 
-            top.title("TCD1304 Timing Inspection")
-            top.geometry("1000x700")    
-            self.flexpwm.popup(top)
-            return True            
 
+            if has_tkinter:
+                if not tk._default_root:
+                    root = tk.Tk()
+                    root.withdraw() # This hides the "extra" tiny window
+                top = tk.Toplevel() 
+                top.title("TCD1304 Timing Inspection")
+                top.geometry("1000x700")    
+                self.flexpwm.popup(top)
+            else:
+                print("tkinter not loaded, no display for the timing")
+
+        elif line.startswith( 'bk1'):
+
+            if self.bk1688b is None:
+                print( "bk1688b not loaded" )
+                return False
+            
+            line = line.split(maxsplit=1)[1:]
+            if len(line):
+                return self.bk1688b.commandlineprocessor( line[0] )
+            else:
+                print( "Error bk1688b command", line )
+                return False
+         
+        elif line.startswith( 'thermistor wait cooling'):
+            
+            if self.thermistor is None:
+                print( "thermistor not loaded" )
+                return False
+
+            thermistor_interval = 1.0
+            Tgoal = None
+            
+            if len(line.split()) >= 4:
+                thermistor_interval = line.split()[3]
+
+            if len(line.split()) >= 5:
+                Tgoal = line.split()[4]
+                
+            readfunction = self.readthermistor
+
+            return self.thermistor.wait_cooling(Tgoal,readfunction,interval=thermistor_interval)
+
+        elif line.startswith( 'thermistor wait warming'):
+            
+            if self.thermistor is None:
+                print( "thermistor not loaded" )
+                return False
+
+            thermistor_interval = 1.0
+            Tgoal = None
+            
+            if len(line.split()) >= 4:
+                thermistor_interval = line.split()[3]
+
+            if len(line.split()) >= 5:
+                Tgoal = line.split()[4]
+                
+            readfunction = self.readthermistor
+
+            return self.thermistor.wait_warming(Tgoal,readfunction,interval=thermistor_interval)
+            
+        elif line.startswith( 'thermistor'):
+            
+            if self.thermistor is None:
+                print( "thermistor not loaded" )
+                return False
+
+            V = self.readthermistor()
+            t = datetime.now()
+            T,dT,dt,rate = self.thermistor.temperatureC_tracked(V, t)
+
+            self.thermistor_T = T
+            self.thermistor_t = t
+            self.thermistor_dT = dT
+            self.thermistor_dt = dt
+            
         elif line is not None and len(line) > 0:
 
             if line.startswith("tcd1304") and len(line.split()) > 1:
@@ -2061,13 +2131,13 @@ if __name__ == "__main__":
     
     parser.add_argument( '--pixels', action = 'store_true', help='graph pixel indices on x-axis' )
     
-    parser.add_argument( '--guiwindow', action = 'store_true', help='gui version of the graphical display' )
-    
-    parser.add_argument( '--loggingwindow', action = 'store_true', help='display transactions in a scrolling text window' )
-
     parser.add_argument( '--raw', action = 'store_true', help='graph raw binary values' )
 
     parser.add_argument( '--pulsetimingdevice', '--timing', action = 'store_true' )
+
+    parser.add_argument( '--bk1688b', action='store', nargs='*')
+
+    parser.add_argument( '--thermistor', action='store_true')
     
     parser.add_argument( '--debug', action = 'store_true' )
 
@@ -2116,9 +2186,7 @@ if __name__ == "__main__":
         
     # ---------------------------------------------------------
     serialdevice = TCD1304CONTROLLER( args.ports[0],
-                                      monitor=args.loggingwindow,
                                       graph_by_pixels=args.pixels,
-                                      gui=args.guiwindow,
                                       debug=args.debug )
     
     dataport = None
@@ -2130,6 +2198,19 @@ if __name__ == "__main__":
 
     if args.pulsetimingdevice:
         serialdevice.pulsetimingdevice = PULSETIMINGDEVICE( args.ports[1] )
+        
+    if args.thermistor:
+        print("attaching thermistor class")
+        serialdevice.thermistor = Thermistor()
+
+    if args.bk1688b is not None:
+        print("attaching bk1688b")
+
+        if len(args.bk1688b) == 1:
+            serialdevice.bk1688b = BK1688BDevice(args.bk1688b)
+
+        else:
+            serialdevice.bk1688b = BK1688BDevice()
         
     # ---------------------------------------------------------
     if not args.nohistoryfile:

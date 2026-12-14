@@ -1,7 +1,7 @@
 # TCD1304 Sensor with Linear Response and 16 Bit Differential ADC
 
 <p align="center">
-<img src="Images/TCD1304_socialmedia_preview2.jpg" width="75%">
+<img src="Images/TCD1304_socialmedia_preview4.jpg" width="75%">
 </p>
 <br>
 
@@ -9,126 +9,449 @@ By [Dr M. C. Nelson](https://github.com/drmcnelson/TCD1304-Sensor-Device-with-Li
 
 > **Important Build Note:** To ensure performance and alignment with the validated hardware and firmware, please build only from the **[Original Repository](https://github.com/drmcnelson/TCD1304-Sensor-Device-with-Linear-Response-and-16-Bit-Differential-ADC)**. 
 >
->  For technical assistance or commercial inquiries, please contact me. I do my best to answer emails as volume allows.
+>  For technical assistance including obtaining, building or using your boards, or commercial inquiries, please contact me. I do my best to answer emails as volume allows.
+
+<br>			
+
+## Introduction
+
+This repository provides a well characterized, radiometric linear CCD detector system for scientific grade spectroscopy and imaging, implemented as open source hardware, firmware and software including a python class library and command line interface with scripting and real-time graphics.  The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40$e^-$, and deterministic residual charge clearance to below noise (effectively 0 lag). Supporting data are provided here along with a complete set of fab files, source codes, detailed instructions and description of design principles and methodology.
+
+**This update** improves and expands the performance metrics of the TCD1304 sensor system and our measurement methodology relative to the original release. Our new results include (a) that the native output swing of the detector goes from its DC level of 2.5V down ~1.8V with roll-off to about one diode above ground - with linearity over the larger part of this range and without blooming. (b) gain of $~50e^-/mV$ essentially independent of clock speed to 2.5MHz, and (c) dark noise 40-42$e^-$ which tracks clock period.
+
+**Background:** This offering follows from an effort to delineate and address well known and less well known behaviors of linear CCD detectors and spectrometers, produce a definitive design that addresses all of these issues, and post it so that it will be publicly available.  In this work, we specifically address certain aspects of the device physics as we develop our electrical design, firmware and software.
+
+**Open science:** In offering this work on GitHub, we are hopefully contributing to open science and enabling access to affordable high-end instruments.  Developing and posting serious yet affordable designs hopefully also serves as rebuttal to certain practices and standards of some vendors in the extractive market in scientific instruments.  As a community we can and should do better.  We hope that our postings will help "democratize" science.  We have several more in the works.
+
+**This README** covers five areas (after this introduction): (1) Performance metrics including linearity, methodology and comparisons to a commercial option and to a back thinned sensor. (2) Repository contents, a high level description of the hardware and software and how to source and work with the hardware, firmware, and Python client software tools. (3) Spectrometer optics and construction of the instrument used for testing. (4) The electrical, firmware and software design, and issues that need to be understood and addressed in designing for a scientific application using a CCD sensor. (5) A more in-depth discussion of CCD operation, residual charge transfer, ADC internals and CCD-ADC interactions, and our techniques for residual charge clearance and virtual buffering.  A user command reference is provided in the appendix.
+
+**Preview of capabilities:**  The following two figures touch on some of the capabilities of the new radiometric sensor system. The first figure is an emission spectrum of a compact fluorescent lamp (CFL), recorded with the spectrometer described later in the README, [here](#spectrometer-design-and-construction). Notice the unattenuated sharp spectral lines surrounded by flat baseline. The inset shows the phosphorescent emission in the 590nm range and return to baseline between the two sharp spectral lines.
+
+<div align="center">
+      <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.notsatwithinset.jpg" width="50%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">
+      <b>CFL spectrum with the new radiometric CCD sensor system</b>
+      </p>
+</div>
+
+The following shows the amplitudes of the six strong spectral lines versus exposure time. CFLs have flicker, so this is qualitative.  Nonetheless, we see that all of the spectral lines are linear and roll off to saturation in a similar manner over the same voltage range.  The weaker lines reveal effects due to charge trapping in the detector silicon (and clearance between exposures) which we will describe later in the README.
+
+<div align="center">
+      <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">
+      <b>Peak heights versus exposure time for the six strongest peaks shown in the CFL spectrum of the previous figure</b>
+      </p>
+</div>
+<br>
+
+---
+
+## Configuration
 
 
-This repository provides the open-sourced hardware, firmware, and documentation for a high-precision linear CCD instrument designed for absolute radiometric fidelity. The architecture features a dual-stage differential front-end (ADA4807 and THS4521) with a 30:1 slew rate margin (225V/μs capability vs. 7.5V/μs demand) and electrical noise below 1 LSB, specifically tuned to ensure signal settling to better than 16-bit precision (&lt; 0.0015% error).
+<div align="center">
+      <img src="Images/TCD1304_sensor_top_bottom_grey.jpg" width="70%"><br>
+      <img src="Images/TCD1304_sensor_system_photo_p600.jpg" width="45%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">The radiometric sensor system hardware comprising <b>sensor board</b> with detector, AFE, ADC, and gate drivers, <b>controller board</b> hosting a Teensy 4.0 (i.MX RT1062) with pins for trigger, sync, dio and analog input, <b>ribbon cable</b> for SPI readout, controls and V<sub>D</sub>, and <b>two-wire 5V power</b> cable. The host computer interfaces to the controller and powers the system over USB.</p>
+</div>
 
-Building on this foundation, the accompanying firmware introduces a hardware-locked timing architecture utilizing the i.MX RT1062’s FlexPWM module. This deterministic timing subsystem addresses the critical challenge of charge-transfer physics while also providing enhanced electrical and thermal stability.
-
-The present system achieves <0.2% Integral Non-Linearity (INL) and attenuates residual charge-transfer effects to baseline. Thus, the design resolves long-standing obstacles and enables the linear CCD as a rigorous photometric scientific instrument.
-
-## System Performance and Validation
-
-The following table summarizes performance metrics achieved in the present design. The system was characterized using a dual approach: direct precision metrology to verify front-end signal integrity, and statistical Photon Transfer Curve (PTC) analysis to evaluate the sensor under optical load. These characterizations confirm performance at a level of fidelity such that observed variances correspond strictly to shot noise and behaviors intrinsic to the silicon, rather than electronic artifacts.
+<br>
 
 
-<h4 id="observed-performance">Validated Performance & Metrological Characteristics</h4>
-
-<table>
+<div style="max-width: 80%; margin: 0 auto;">
+<table width="80%" style="border-collapse: collapse; line-height: 1.4;">
   <thead>
     <tr>
-      <th align="left">Metric</th>
-      <th align="left">Validated Value</th>
-      <th align="left">Characterization / Methodology</th>
+      <th style="padding: 0.4em 0.75em;">Parameter</th>
+      <th style="padding: 0.4em 0.75em;">Value</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><b>Integral Non-Linearity (INL)</b></td>
-      <td><b>&lt; 0.2%</b></td>
-      <td>Measured to &gt;99% of well capacity in phase-locked pulse loop mode, preserved across high gradient spectral transitions.</td>
+      <td style="padding: 0.4em 0.75em;">Sensor</td>
+      <td style="padding: 0.4em 0.75em;">Toshiba TCD1304 linear CCD (3648 pixels, 7 &times; 200 &mu;m)</td>
     </tr>
     <tr>
-      <td><b>Quantization</b></td>
-      <td><b>16-bit</b> (65,536 ADU)</td>
-      <td>External differential 1MSPS ADC (MCP33131D) with low impedance FDA driving circuit.</td>
+      <td style="padding: 0.4em 0.75em;">Controller</td>
+      <td style="padding: 0.4em 0.75em;">Teensy 4.0 / 4.1 (NXP i.MX RT1060, ARM Cortex-M7, 600 MHz, 480 Mbps USB)</td>
     </tr>
     <tr>
-      <td><b>Read Noise Floor (σ)</b></td>
-      <td><b>60</b>e<sup>-</sup> (typ), uniformity <b>σ=2</b>e<sup>-</sup></td>
-      <td>Photon transfer curve (PTC) analysis with pairwise subtraction to isolate Fixed Pattern Noise (FPN).</td>
+      <td style="padding: 0.4em 0.75em;">Analog Front-End (AFE)</td>
+      <td style="padding: 0.4em 0.75em;">All-differential signal path, 225 V/&mu;s slew, 40 ns settling time, 3.1 nV/&radic;Hz noise (~1 LSB)</td>
     </tr>
     <tr>
-      <td><b>Gain (K)</b></td>
-      <td><b>0.6</b>e<sup>-</sup>/ADU (typ), uniformity <b>σ=0.01</b>e<sup>-</sup>/ADU </td>
-      <td>Calculated via the inverse slope from the PTC analysis.</td>
+      <td style="padding: 0.4em 0.75em;">Digitization</td>
+      <td style="padding: 0.4em 0.75em;">16-bit, 1 MSPS differential ADC</td>
     </tr>
     <tr>
-      <td><b>Timing Stability (Jitter)</b></td>
-      <td><b>&lt; 10 ns</b></td>
-      <td>Hardware-locked synchronization using i.MX RT1062 FlexPWM.</td>
+      <td style="padding: 0.4em 0.75em;">Gate drivers</td>
+      <td style="padding: 0.4em 0.75em;">3&times; 74LVC1T45GW (3.3 V to VPP level translators) with series damping (200 &Omega; CLK, 82 &Omega; ICG, 82 &Omega; SH) and 0.1 &mu;F rail decoupling (&plusmn;50 mA abs max)</td>
     </tr>
     <tr>
-      <td><b>Dynamic Range (Ensemble)</b></td>
-      <td><b>&gt; 140,000:1</b></td>
-      <td>103 dB ratio of saturation limit to characterized noise floor; validated via PTC.</td>
+      <td style="padding: 0.4em 0.75em;">Interconnect</td>
+      <td style="padding: 0.4em 0.75em;">2&times;10 IDC ribbon (SPI, logic, VD at 1.7&ndash;5.5 V)</td>
     </tr>
     <tr>
-      <td><b>Dynamic Range (Single)</b></td>
-      <td><b>&gt; 5000:1</b></td>
-      <td>Instantaneous range sufficient for high-contrast absorption and fluorescence studies.</td>
+      <td style="padding: 0.4em 0.75em;">Operating modes</td>
+      <td style="padding: 0.4em 0.75em;">Clocked frames, triggered frames, triggered clocked frames</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Acquisition timing</td>
+      <td style="padding: 0.4em 0.75em;">Exposure interval, frame interval, clock interval;<br>minimum exposure 6 &mu;s</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Host interface</td>
+      <td style="padding: 0.4em 0.75em;">USB Virtual Serial/COM (480 Mbps)</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Firmware</td>
+      <td style="padding: 0.4em 0.75em;">Header-only C++ library and Arduino CLI sketch with binary and ASCII transfers</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Auxiliary interfaces</td>
+      <td style="padding: 0.4em 0.75em;">Trigger in, sync out, digital I/O, analog input</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Host software</td>
+      <td style="padding: 0.4em 0.75em;">Python library and CLI/real-time plotting client; separate offline library for 2-D/3-D plots and histograms</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<br>
+
+
+
+---
+
+## Performance metrics
+
+The following table lists key performance metrics for the radiometric CCD sensor device. These are measured using established methodologies based on the photon transfer curve (PTC). Data for additional clock settings appears near the end of this section. INL metrics are scaled to the full scale output swing of the sensor (1.8V).
+
+<div style="max-width: 80%; margin: 0 auto;">
+<table width="80%" style="border-collapse: collapse; line-height: 1.4;">
+  <thead>
+    <tr>
+      <th colspan="3" style="padding: 0.4em 0.75em;">Verified Performance Metrics of the Linear CCD System</th>
+    </tr>
+    <tr>
+      <th style="padding: 0.4em 0.75em;">Metric</th>
+      <th style="padding: 0.4em 0.75em;">MCLK 0.4&mu;s</th>
+      <th style="padding: 0.4em 0.75em;">MCLK 1.0&mu;s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Core range linearity (up to 1V)</td>
+      <td style="padding: 0.4em 0.75em;">&lt; 0.05% INL</td>
+      <td style="padding: 0.4em 0.75em;">&lt; 0.05% INL</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Maximum swing (floating node limit)</td>
+      <td style="padding: 0.4em 0.75em;">1.8 V</td>
+      <td style="padding: 0.4em 0.75em;">1.8 V</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Conversion Gain, central</td>
+      <td style="padding: 0.4em 0.75em;">48.6 e<sup>&minus;</sup>/mV</td>
+      <td style="padding: 0.4em 0.75em;">48.5 e<sup>&minus;</sup>/mV</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Read Noise, central</td>
+      <td style="padding: 0.4em 0.75em;">40.1 e<sup>&minus;</sup></td>
+      <td style="padding: 0.4em 0.75em;">42.5 e<sup>&minus;</sup></td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Conversion Gain, med std</td>
+      <td style="padding: 0.4em 0.75em;">48.2 ± 3.1 e<sup>&minus;</sup>/mV</td>
+      <td style="padding: 0.4em 0.75em;">48.0 ± 3.1 e<sup>&minus;</sup>/mV</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Read Noise, med std</td>
+      <td style="padding: 0.4em 0.75em;">39.8 ± 2.7 e<sup>&minus;</sup> (std:2.7 e<sup>&minus;</sup>)</td>
+      <td style="padding: 0.4em 0.75em;">42.2 ± 3.0 e<sup>&minus;</sup> (std:3.0 e<sup>&minus;</sup>)</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Electrical Noise</td>
+      <td style="padding: 0.4em 0.75em;">&lt; 14&mu;V (1 LSB)</td>
+      <td style="padding: 0.4em 0.75em;">&lt; 14&mu;V (1 LSB)</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.4em 0.75em;">Lag</td>
+      <td style="padding: 0.4em 0.75em;">&lt; dark noise (~0)</td>
+      <td style="padding: 0.4em 0.75em;">&lt; dark noise (~0)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<br>
+
+### Integral Non-Linearity
+
+The following two figures show integral nonlinearity (INL) versus voltage referenced to the detector output (AFE input). The system achieves better than  0.2% INL to 1.1V. Expanding the range in the second figure, we see better than 0.05% INL over much of the range up to 1V. Overall we see trap filling at low intensity with a smooth transitioning to linear response and then roll-off as the detector's output approaches its cut-off at about one diode drop above ground.  The high linearity regime is consistent with photodiode response while the low end corresponds to trap filling and we see roll-off as the output swings toward one diode drop above ground.  In other words, rather than the AFE and ADC, we are seeing the behaviors of the sensor silicon and its readout circuit.
+
+<br>
+<div align="center">
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK1e-06sec_N810.GlblINLall_SensorFS.jpg" width="50%"><br>
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK1e-06sec_N810.GlblINL_SensorFS.jpg" width="45%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em"><b>Integral non-linearity (INL) versus voltage output swing of the CCD detector.</b>  INL is scaled to the 1.8V full scale swing of the detector.
+      </p>
+</div>
+<br>
+
+### Detector gain (e<sup>-</sup>/mV) and read noise (e<sup>-</sup>)
+
+#### Methodology - the photon transfer curve
+
+The detector provides a voltage output for each pixel, corresponding to the number of electrons integrated over an exposure time. Sensor performance metrics include the gain factor $K [e^-/V]$ and read noise $\sigma_{e,\text{read}}[e^-]$.  The photon transfer curve takes advantage of the fact that when counting in the shot-noise regime, the variance $\sigma_e^2$ and mean $\mu_e$ obey discrete photon/charge statistics, i.e. $\sigma_e^2 = \mu_e$.  In units of voltage and including an offset for noise, we have
+
+$$\sigma_v^2 = \sigma_{v,\text{read}}^2 + \mu_v/K$$
+
+Putting this into practice, we record the output of the sensor N times, over each in a series of exposures or incident intensities, calculate means and variances, and obtain gain $K$ from the slope in the linear region and read-noise $\sigma_{e,\text{read}}$ from the floor.
+
+For the PTC measurements presented here, the source is a stabilized incandescent lamp operating at about 90mW.  Raw data comprise N frames collected at each of a series in exposure time. Means are calculated for each pixel at each exposure time. Variances are calculated at each exposure after pairwise subtraction.  This was repeated for each of four master clock speed settings, 0.4, 0.6, 0.8 and 1.0 $\mu$s.
+
+<div style="margin-left:2em;margin-right:2em">
+<i>See Janesick, et al,"CCD Charge Collection Efficiency And The Photon Transfer Technique", Proc. SPIE 0570, Solid-State Imaging Arrays, (11 Dec 1985); https://doi.org/10.1117/12.950297</i>
+</div>
+
+#### Median gain and read noise
+
+The following illustrates a measurement of global **gain**  and **read noise** using the median of the means and the median of the variances across the array at each exposure, in this instance with master clock period 0.4&mu;secs.  A table of results obtained at four master clock speeds appears at the end of this section.
+
+The first of the following figures shows variances and means versus exposure time. Notice that the device exhibits a ceiling at 1.8V and means vs exposure appears linear over a large part of that range. The variance collapses where the means begin to deviate from linear.  With the very large headroom afforded by this circuit, it seems most likely that the gain compression originates in the detector's output circuit, typically comprising a floating node and NMOS follower  The 1.8V ceiling happens to correspond to the output swinging to one diode drop above ground, and there is no blooming observed in spectra as they approach this intensity.  Thus it appears that our circuit is transparent to the sensor, and we are seeing the native behaviors of the silicon.
+
+The second figure shows variance graphed against means. Gain is obtained from the slope in the region where the curve is linear. Read noise is obtained from the floor in variance, which is most easily read from the first graph. 
+
+<div align="center">
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.means.jpg" width="50%"><br>
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.globalptc.jpg" width="50%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">Mean intensity and variance versus exposure time, and variance versus mean. The slope of the latter measures the conversion gain factor. The floor in variance gives us the read noise.</p>
+</div>
+<br>
+
+#### Gain and read noise uniformity
+
+The following show pixel gain and noise uniformity over the detector array as histograms, obtained by application of the above method pixel by pixel. We see tight, nearly symmetrical distributions with gain 48±3 e<sup>-</sup>/mV and read noise 39±3 e<sup>-</sup>.
+
+<div align="center">
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.gain_hist.jpg" width="50%"><br>
+      <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.noise_hist.jpg" width="50%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">Gain and read noise histograms for the sensor array.</p>
+</div>
+<br>
+
+### Gain and read noise with clock speed
+
+The following table summarizes gain and read noise from pixel histograms and detector medians at four clock periods (MCLK from 0.4 $\mu$s to 1.0 $\mu$s).  Aside we note that the TCD1304 shift register is a four cycle type, the next pixel appears at every fourth cycle of the master clock.
+
+In both the pixel and median methods, read noise increases with clock period while gains remain essentially constant. We can therefore infer that the readout noise originates in the sensor, due either to longer dwell time on the sense node and output stage or at each position in the charge shift register. The stability of the gain across clock speeds is consistent with response being insensitive to line shape and the excess slew and rapid settling time built into our AFE and ADC.
+
+<div style="max-width: 80%; margin: 0 auto;">
+<table>
+  <thead>
+    <tr>
+      <th><code>MCLK</code> Period (&mu;s)</th>
+      <th>Pixel Dwell (&mu;s)</th>
+      <th>Hist <em>K</em> (e<sup>&minus;</sup>/mV)</th>
+      <th>Hist &sigma;<sub>read</sub> (e<sup>&minus;</sup>)</th>
+      <th>Global <em>K</em> (e<sup>&minus;</sup>/mV)</th>
+      <th>Global &sigma;<sub>read</sub> (e<sup>&minus;</sup>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.4</td>
+      <td>1.6</td>
+      <td>48.22±3.10</td>
+      <td>39.82±2.72</td>
+      <td>48.55</td>
+      <td>40.05</td>
+    </tr>
+    <tr>
+      <td>0.6</td>
+      <td>2.4</td>
+      <td>47.48±3.33</td>
+      <td>40.10±3.07</td>
+      <td>47.88</td>
+      <td>40.41</td>
+    </tr>
+    <tr>
+      <td>0.8</td>
+      <td>3.2</td>
+      <td>48.09±3.06</td>
+      <td>41.78±2.91</td>
+      <td>48.53</td>
+      <td>41.99</td>
+    </tr>
+    <tr>
+      <td>1.0</td>
+      <td>4.0</td>
+      <td>48.03±3.09</td>
+      <td>42.20±3.00</td>
+      <td>48.46</td>
+      <td>42.50</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<br>
+<div align="center">
+      <img src="Images/NoiseVsDwell.noise.jpg" width="50%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">Median gain and noise versus clock period.  Noise increases with clock period.</p>
+</div>
+
+### Residual Charge transfer
+
+The following figures show spectra for an LED followed immediately by a same length exposure with the LED turned off; first with two intensities levels of the LED and two assertions of the shift gate prior to the off exposure, and then after repeated assertions to aggressively clear the residual charge to dark noise.  The spacing in time, drive current and voltage of the clearing pulses follow a quantitative model which we describe in the section [Residual Charge Effects and Mitigation](#residual-charge-effects-and-mitigation).
+
+<div align="center">
+      <img src="Images/GreenLED_OnOff_2pulses_10usec_260419.jpg" width="60%"><br>
+      <img src="Images/GreenLED_OnOff_20pulses_10usec_260419.jpg" width="40%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">LED on (blue) and residual charge spectra (orange), 2, 2, and 20 clearing pulses.  Trapped charges are cleared by idling the shift gate at 10usec intervals.</p>
+</div>
+
+
+--- 
+
+### Comparisons
+
+#### Comparison to a widely used commercial spectrometer
+
+Here we compare the performance of our radiometric linear CCD system and the spectrometer described [here](#spectrometer-design-and-construction) with a commercial spectrometer identified by Ocean Optics support as a USB2000+. Though obsoleted, we find a large literature footprint for the USB2000+ with some 5,180 mentions in OpenAlex. For complete transparency, we purchased the USB2000+ as  a used instrument from Spectrophoton on Ebay.
+
+The following figure compares simple CFL spectra, (a) the new radiometric linear CCD instrument (averaged N=50), and (b) the USB2000+ (averaged N=100).  In the new instrument, notice the unattenuated heights of the sharp lines, the return to baseline and that the baseline is flat and zero throughout the spectrum. 
+
+<div align="center">
+      <img src="Images/Comparison_CFLspectra.jpg" width="90%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">CFL spectra recorded with (a) the new radiometric instrument and (b) the commercial instrument.  In the new instrument, narrow spectral lines are unattenuated and return to baseline.
+      </p>
+</div>
+
+Graphing the peak heights versus exposure time, we can see that the new instrument is linear over nearly its entire range and we are able to resolve and track the weak but sharp line at 577nm.
+
+<div align="center">
+      <img src="Images/ComparisonG4_CFLlinearity.jpg" width="90%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">Peak height versus exposure time.  The new radiometric instrument (a) appears linear to near saturation with roll off at the same voltage for all of the spectral lines.</p>
+</div>
+
+Keeping in mind the flicker associated with a CFL, here we graph linear residuals (INL).  We can see that the INL in the new radiometric sensor follows a single tight cluster and shows better linearity, albeit with some noise due to the CFL.
+
+<div align="center">
+      <img src="Images/ComparisonG2_CFLresiduals.jpg" width="90%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">Qualitative response and linearity from CFL data for (a) the new instrument (averaged, N=50) compared to (b) the commercial USB2000+ (averaged,N=100). CFL flicker contributes noise.
+      </p>
+</div>
+
+<div style="margin-left:2em;margin-right:2em">
+<i>Aside, there is a canard in marketing commercial instruments that linearity can be corrected by applying a single polynomial across the detector array.  Quite obviously, that would not be valid if the instrument's response varies with line shape. The subsequent canard that only absorption linearity matters, is left for the homework.
+</i>
+</div>
+
+#### Comparison to a back thinned sensor
+
+The following table compares performance metrics and other aspects of the new radiometric linear CCD system to a backed thinned "scientific" sensor.  The sensors differ in cost by a factor 50 to 100. The principle advantage of the back thinned sensor is the larger full well capacity. In other metrics our implementation of the TCD1304DG is at least comparable, except for linearity where we enjoy a ten fold advantage.  For most use cases, the TCD1304DG as implemented here may be a far better return on investment.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left"><strong>Aspect</strong></th>
+      <th align="left"><strong>TCD1304 System<br> (0.4 &mu;s, Gain 2)</strong></th>
+      <th align="left"><strong>Back thinned<br> (c.f., S11155 / S13256)</strong></th>
+      <th align="left"><strong>Comments</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Pixel Size, Number</strong></td>
+      <td>7 x 200&mu;m, 3694 pixels</td>
+      <td>14 x 500&mu;m, 2048 </td>
+      <td>Better spatial resolution in the TCD1304</td>
+    </tr>
+    <tr>
+      <td><strong>Conversion Gain</strong></td>
+      <td>48.2 e⁻/mV</td>
+      <td>100–250 e⁻/mV </td>
+      <td>Better amplitude precision</td>
+    </tr>
+    <tr>
+      <td><strong>Readout Noise</strong></td>
+      <td>39.8 e⁻ (RT)</td>
+      <td>30 e⁻ (cooled)</td>
+      <td>Comparable readout noise</td>
+    </tr>
+    <tr>
+      <td><strong>Gain Uniformity (PRNU)</strong></td>
+      <td>±2.5% </td>
+      <td>±3% typical, ±10% max</td>
+      <td>Similar gain uniformity</td>
+    </tr>
+    <tr>
+      <td><strong>Core Linearity (INL)</strong></td>
+      <td>&lt; 0.025%, to 1.1 V<br> &lt; 0.20% to 1.3 V</td>
+      <td>±3% (typical)</td>
+      <td>Ten times better INL in our implementation</td>
+    </tr>
+    <tr>
+      <td><strong>Charge Clearing / Lag</strong></td>
+      <td>0 (&lt;dark-noise)</td>
+      <td>0.1% typical image lag (1% max)</td>
+      <td>Deterministic clearing in our implementation</td>
+    </tr>
+    <tr>
+      <td><strong>Spectral Range</strong></td>
+      <td>350-1100nm<br>Max at 540nm,</td>
+      <td>200-1100nm<br>Max at 760nm<br>Etaloning below 400nm</td>
+      <td>Similar useful radiometric spectral range</td>
+    </tr>
+    <tr>
+      <td><strong>Ceiling, Full Well</strong></td>
+      <td>~8.5×10⁴ e⁻ (ceiling)</td>
+      <td>~2×10⁵e⁻ (well)</td>
+      <td>Mitigated by signal averaging, except where single frame range is important</td>
+    </tr>
+    <tr>
+      <td><strong>Cooling</strong></td>
+      <td>External TEC ony</td>
+      <td>Built-in one-stage TE cooling (~5 °C)</td>
+      <td>Modest cooling, modest noise improvement.</td>
+    </tr>
+    <tr>
+      <td>Chip Support</strong></td>
+      <td>1 or 2 voltages  4-7 V<br>2 gates+clk</td>
+      <td>Multi-rail, -10V to 15V<br>7 gates+clk,</td>
+      <td>TCD1304 has less complexity but with direct shift gate acces </td>
+    </tr>
+    <tr>
+      <td><strong>Sensor Chip Cost and Availability</strong></td>
+      <td>~$34-$44 (Distributors, Digikey, Mouser, etc.)</td>
+      <td>~$1,500–$3,500+(OEM quote only)</td>
+      <td>TCD1304DG is 30 to 100 times less costly and available through regular parts distributors</td>
+    </tr>
+    <tr>
+      <td><strong>Sensor + Readout Cost</strong></td>
+      <td>~$230 BOM or $475 assembled</td>
+      <td>~$3,500–$18,000+ for sensor + drive/readout/TE electronics</td>
+      <td>TCD1304 with full implementation is 7 to 80 times less expensive</td>
     </tr>
   </tbody>
 </table>
 
+---
+
+
+
+
+
+
 <br>
 
-The following figures provide representative validation of the system's metrological integrity, demonstrating the high linearity and spatial uniformity achieved with the low noise high precision AFE and hardware-locked timing. 
-
-<p align="center">
-      <img src="Images/GreenLED_PLM_CLK1e-06sec_to_0.5sec_N110.linearity_min_adu4000_3.png" width="50%"><br>
-      <p align="center" style="margin-left:5em;margin-right:5em">Green LED (532nm), Residual error of linear fit &lt; 0.2%.</p>
-</p>
-<br>
-
-<p align="center">
-      <img src="Images/PTC_PLM_0.002sec_CLK4e-07sec_N10_global.png" width="50%">
-      <p align="center">Sunlight and ND filter, PTC shows global linearity to saturation</p>
-</p>
-<br>
-
-<p align="center">
-      <img src="Images/PTC_PLM_0.002sec_CLK1e-06sec_N100_spatial_histograms.jpg" width="80%">
-      <p align="center">Sunlight and ND filter, PTC analysis (per pixel) shows tight distribution in gain and readout noise.</p>
-</p>
-<br>
-
-<p style="margin-left:3em; margin-right:3em">
-<i>The Photon Transfer Technique is described in Janesick, et al,"CCD Charge Collection Efficiency And The Photon Transfer Technique", Proc. SPIE 0570, Solid-State Imaging Arrays, (11 Dec 1985); https://doi.org/10.1117/12.950297
-</i>
-</p>
-<br>
-
-#### Comparative Benchmarking: A "Stare-Down" Test
-Stability and linearity are the physical prerequisites for reproducibility in scientific CCD instrumentation. The validation data above—specifically the <0.2% INL and the 0.01 e−/ADU spatial uniformity—establishes the baseline for this system. A primary test of this metrological integrity is the normalization of spectra by exposure time; in a truly linear system, these normalized plots will overlay perfectly. Because our AFE and hardware-locked architecture eliminate the 'sag' and baseline drift common in commercial drivers, we achieve a common intercept and linear response across the entire dynamic range. We invite researchers to perform these same 'stare-down' tests with commercial spectrometers to see the difference in deterministic response.
-
-<p align="center">
-<img src="Images/TCD1304_ND1200_LinearitySummary_1sec.jpg" width="90%">
-<p align="center">
-<i>
-(a) Fluorescent lamp spectra normalized to exposure time exhibit consistent intensity and baseline. (b) Peak heights are linear in exposure time to near saturation.
-</i>
-</p>
-</p>
-<br>
-
-## Background and Project Mission
-
-This repository offers a linear-CCD sensor system based on the TCD1304DG, designed specifically for stable, reproducible, and linear response. In precision spectrometry, stable linear response is a physical prerequisite for reproducibility. If an instrument fails to maintain fidelity at the hardware level, the resulting data is fundamentally compromised.
-
-Achieving this requires a holistic, science-centric design that insists on metrological integrity at the source. Our approach addresses the foundational physics of the sensor and the signal chain simultaneously, ensuring that the instrument is responsive to real spectral line shapes, high-gradient imaging features, and holographic fringes.
-
-### A Definitive Design for the TCD1304
-
-Since their inception in the late 1980s, CCD spectrometers have promised a low-cost, "all-at-once" spectral capability. However, as many of us who have worked with these sensors for decades are aware, they have historically been plagued by non-linearity, baseline instability and "ghosting" (residual charge transfer).  As we will show, these "effects" arise in commercially motivated compromises relative to the nature of the signals produced in precision spectroscopy and behaviors intrinsic to the "silicon" of the detector.
-
-The goal of this project was to finally and fully resolve these issues by utilizing a ground-up design for the analog front end, pulse driver system and power architecture, now combined with a hardware-locked timing architecture (via the i.MX RT1062 FlexPWM). This definitive design provides a level of linearity and reproducibility that allows researchers to publish their data with confidence. Our aim is to "set a new bar" for this class of instruments as well as for what can be achieved with open-source scientific instrumentation.
-
-## <font color="blue"> The SPI Instrumentation Project - Open Instruments for Open Science</font>
+## <font color="gold"> Open Instruments for Open Science</font>
 The contents of this repo are part of our effort in ***Open Instrumentation for Open Science***.  
 
-We believe that access to doing great science should not be limited to those privileged in funding and affiliation nor held ransom to the extractive practices of the market in scientific instruments.  Moreover, researchers may feel better served by instruments developed by other scientists who actually use them and have decades of experience designing professional instrumentation. The designs we provide can often be built at about 1/10 of the cost of the commercial instrument.  In our own research, we are typically able to do more with these boards than we can with the expensive commercial instruments.
+We believe that access to doing great science should not be limited to those privileged in funding and affiliation nor held ransom to the extractive and exploitative market in scientific instruments.  Moreover, researchers may feel better served by instruments developed by other scientists who actually use them and have decades of experience designing professional instrumentation at national laboratories and as university faculty.
 
 At this writing, we have received requests and helped scientists working in Europe, Africa, India, Canada and the USA.
 
@@ -136,7 +459,7 @@ One very important way that you can help under-resourced scientists is by clicki
 
 If you would like to sponsor or receive boards, please contact me.
 
-### <font color="blue"> *Permissions, no warranty or guarantee, etc.*</font>
+## <font color="darkgrey"> *Permissions, no warranty or guarantee, etc.*</font>
 Permission is hereby granted for you to build and use these boards and codes in your lab and for your personal use.
 Please cite appropriately if you use these in your published work.
 
@@ -159,268 +482,173 @@ And of course, no warranty or guarantee is given whatsoever.  We did our best.
 
 If you have questions, please feel free to contact me.  And, don't forget to click the "Sponsor" button (or contact me directly).
 
-
-
-## Hardware Strategy
-The hardware architecture is engineered to provide reliable operation and high-precision linear transfer of spectra and holographic frames while isolating the system from electrical and mechanical noise.
-
-* **Differential Analog Front-End (AFE):** A fully differential signal path utilizing the **ADA4807** and **THS4521** ensures maximum common-mode rejection. The AFE is significantly over-specified for slew rate and bandwidth, ensuring that sharp features in spectra and images settle completely within the sampling window.
-* **High-Current Gate Drivers:** To manage the significant capacitive load of the TCD1304 (notably the **~600pF SH gate**), the design utilizes dedicated **50mA pulse drivers**. This ensures sharp edge transitions critical to meeting the timing requirements of the sensor and achieving stable radiometric performance.
-* **Power & Grounding Topology:**
-    * **Separate Planes:** The PCB utilizes dedicated power and ground planes, with separate LDOs for analog and digital domains.
-    * **Tuned Decoupling:** Power rail decoupling was modeled and optimized in SPICE to effectively dampen commutation transients and attenuate "push-through" noise on the supply rails.
-    * **Return Path Logic:** The pulse ground return is specifically designed to minimize common-mode impedance coupling and ground-bounce artifacts.
-* **Precision Timing Engine (FlexPWM):** Hardware timing is driven by the i.MXRT’s **150 MHz FlexPWM** modules. Unlike standard MCU timers, this allows for nanosecond-scale, phase-locked control over the CCD logic.  As noted, precision timing is critical to stable radiometric performance. 
-* **High-Performance Compute:** The system utilizes the **NXP i.MXRT1062 (ARM Cortex-M7)** running at **600 MHz** with **480 Mbps USB 2.0 (High-Speed)**. This provides the computational and communications headroom to support the maximum frame rate of the TCD1304 without impacting the deterministic nature of the hardware timing.
-* **Physical & Mechanical Isolation:**
-    * **Two-Card Architecture:** The sensor, AFE, pulse drivers, and ADC reside on a dedicated instrument card, separate from the MCU.
-    * **Cable Strain Isolation:** This isolates the MCU from the analog subsystems and ensures that the mechanical stress of connecting USB or synchronization cables to the Teensy does not translate to the sensor card, preserving optical alignment.
-
-## Firmware Strategy - Asynchronous State Machine
-The 2026 timing architecture utilizes three independent but coordinated submodules (plus a fourth as the master clock) of a single FlexPWM on the i.MXRT1062 to manage charge transfer and readout. This approach replaces sequential software loops with a phase-locked hardware state machine.
-
-**Three Logic Engines** are implemented in the interrupt states of the three submodules.
-
-  - SH (Shift Gate): Manages idle, exposure start and end state transitions.
-
-  - ICG (Integration Clear Gate): Preparation and transition to readout.
-
-  - CNVST (Conversion Start): A dedicated machine with idle and readout states.
-
-Strategic use of latencies and timing windows for the above preserves critical timings in gate and ADC operations, both of which are important in noise and linearity performance.  The CNVST idle acts as a virtual buffer for the ADC reference voltage system. The SH idle runs on a fast clock to ensure residual charge clearance in the sensor subsystem. The read engine implements a zero copy system that leaves data frames on the ring buffer for asynchronous transfer to the host computer.
-
-## Metrological Validation
-The efficacy of the hardware-locked timing and differential front-end is supported by the following characterization data.
-
-* **Linearity and Dynamic Range:** The system maintains an Integral Non-Linearity (INL) of <0.2% over five orders of magnitude (10 μsec to 0.5 sec) in exposure and up to 95% of the sensor's physical saturation ceiling. Radiometric accuracy is preserved across high-gradient spectral transitions over the full dynamic range.
-* **Noise Floor & Signal Integrity:** Characterization of the AD4807/THS4521 front-end confirms an electronic noise floor of ~1 LSB (quantization limited) isolated from the sensor. With the TCD1304 integrated, the total system noise floor is ~0.6 mV. Pairwise frame subtraction in PTC analysis confirms residual variance is dominated by sensor noise rather than electronic artifacts.
-* **Charge Transfer Integrity:** Hardware-locked SH idling is validated by direct methods.   However, it is also seen by simply comparing PIT and PLM operating modes. Activating the PIT clearing pulse engine results in a decisive intensity drop and brings measurements into alignment with PLM benchmarks thus confirming effective flushing of the shift register.
-
+---
 
 ## Repository Contents
 
-This repository contains the complete ecosystem required to build and validate the system:
+This repository contains the complete ecosystem required to build, validate and use the system:
 
-- Hardware: Fab files and BOMs for three versions: 16-bit Differential ADC (high-end), 12-bit, and Analog-out.
+- Hardware: Fab files (gerbers, drill and place files and BOM).
 
 - Firmware: An Arduino-compatible "sketch" and a high-performance header-only C++ library.
 
 - Host Software: Python-based CLI and class libraries with real-time graphics and offline data processing.
 
-- Validation: Technical tutorials (this document) for optical/electrical design and a collection of SPICE models used to test and refine the signal chain.
+- Validation:  Performance metrics posted in this README and supporting data.
 
-- Performance Benchmarks: Documented results showing linear, reproducible response over 5 orders of magnitude in exposure time (from 10 μs).
+- Documentation:  Instructions for obtaining and working with the hardware and software, technical notes and tutorials on optical design and electrical design supported by a collection of SPICE models, and a command summary in the appendix.
 
 A careful reading of this README provides background to understand the design and how issues are addressed to achieve linearity and reproducibility with a CCD based detector.
 
-### Implementations
+### Comments on hardware files and assembly
 
-We provide three implementations of the sensor system hardware, all supported by a unified firmware architecture and each supporting a specific range of use cases:
+#### Hardware files and assembly
 
-<ul>
+This is a two board system, sensor and controller.  This provides better noise performance, and mechanical stability compared to a single board system.
 
-<li>
-<b>Flagship 16-Bit SPI</b>  -- Performance metrics maxed out to the intrinsic limits of the TCD1304 silicon for linearity (<0.2% INL), noise and gain uniformity. Features a fully differential signal path, dedicated 16-bit ADC, fast high current gate drivers with isolated power and grounds, all isolated from the controller which resides on a separate card interconnected by SPI. Estimated BOM <span>$</span>200.
-</li>
+#### Sensor board files
 
-<li>
-<b>All-in-One (AIO)</b> -- Cost effective integrated implementation for general spectroscopy with dedicated gate drivers and LDO isolation for the analog section, updated from earlier designs to take advantage of the new hardware locked timing and state machine. Single ended signal chain interfaces to the internal 12 bit analog input of the MCU (0.62% INL). Estimated BOM <span>$</span>80 - <span>$</span>110
-</li>
+In this repository you will find the FAB files for the sensor board in the subdirectory of this repository [TCD1304_SPI_Rev2EB](Electrical_Designs/TCD1304_SPI_Rev0.2b) (gerbers, drill files, parts list, etc).  We do sometimes assemble this ourselves.  More often we have it assembled by a PCBA service such Aivon (formerly ALLPCB) or PCBWAY.
 
-<li><b>Analog Output (TCD1304 Peripheral)</b> -- Reference design provides the high-speed signal chain, gate drivers and power architecture lacking in many DIY designs (c.f. examples in the Allmon/Rossel/Curious Scientist lineage).  Estimated BOM <span>$</span>60 - <span>$</span>80
-</li>
-</ul>
+#### Controller files
 
-The following tabulated comparison is offered to help you decide whether you want the 16 bit pro version or the AIO might be good enough.
+The files for the controller are [in this repository (click here)](https://github.com/drmcnelson/Instrumentation-Controller-T4.0-Rev3).  Please do download these files and also build the controller, or have the controller built for you or ask me for one.
 
-<div style="width: 90%; margin-left: auto; margin-right: auto; font-size: 14px;">
-  <table style="width: 100%; border-collapse: collapse; text-align: left;">
-    <thead>
-      <tr>
-        <th style="padding: 8px; border: 1px solid #000; width: 12%; text-align: left;">Tier</th>
-        <th style="padding: 8px; border: 1px solid #000; text-align: left;">Name</th>
-        <th style="padding: 8px; border: 1px solid #000; text-align: left;">Architecture</th>
-        <th style="padding: 8px; border: 1px solid #000; text-align: left;">Use Cases</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #000;">Tier 1</td>
-        <td style="padding: 8px; border: 1px solid #000;">16-Bit SPI (PIT)</td>
-        <td style="padding: 8px; border: 1px solid #000;">External 16-bit Digitizer</td>
-        <td style="padding: 8px; border: 1px solid #000;">Quantitative Research & Metrology, <0.2% Intrinsic Silicon INL</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #000;">Tier 2</td>
-        <td style="padding: 12px; border: 1px solid #000;">All-in-One (AIO)</td>
-        <td style="padding: 8px; border: 1px solid #000;">Integrated 12-bit input</td>
-        <td style="padding: 8px; border: 1px solid #000;">Rapid Prototyping, 0.62% Measured INL, </td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #000;">Tier 3</td>
-        <td style="padding: 8px; border: 1px solid #000;">Analog-Only</td>
-        <td style="padding: 8px; border: 1px solid #000;">Isolated AFE and gate drivers</td>
-        <td style="padding: 8px; border: 1px solid #000;">Cross-Platform Validation & DAQ</td>
-    </tbody>
-  </table>
-</div>
+The controller is a critical part of the design because of its ability to change timing patterns mid-stream.  We use this to implement the idling scheme for the clearance engine and for precise timing and stability of the ADC and its voltage reference system.
 
-In the following we provide further description of each of the three implementations with costs and comments related to build-or-buy.
+#### Cost and assembly
 
-#### Two board system, 16 bit sensor board and controller
-The high end sensor system, shown here, is a two board system comprising sensor board and controller. It offers very low electrical noise with a 16 bit 1MSPS ADC and good mechanical isolation of the sensor from the controller.  The ribbon cable carries logic signals and power for the SPI interface (1.7V-5.1V).  The two wire connection (red and black) is 5V power. Internally, there are separate low noise power circuits and ground planes for the analog section and gate drivers. We observe 0.6mV dark noise, electrical noise is more than 10 times lower (less than 1 LSB with the sensor removed). And the board is able to linearly follow peaks to full scale in one pixel.  Fiduciary marks on both sides of the sensor board facilitate optical alignment.
-
-<p align="center">
-<img src="Images/TCD1304_sensor_top_bottom.jpg" width="75%">
-<br>
-<img src="Images/TCD1304_sensor_system_photo_p600.jpg" width="52%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-TCD1304 Sensor system, (a) sensor board bottom showing sensor and fiduciary marks, (b) sensor board top showing circuits, interconnects and baseline trim, and (c) sensor board and controller showing geometry and interconnection (control and data plus 5V power).
-</i>
-</p>
-</p>
-Component costs for the high end 16-bit system are currently <span>$</span>110 for the sensor board and <span>$</span>90 for the controller, or <span>$</span>200 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
-
+Component costs are currently <span>$</span>110 for the sensor board and <span>$</span>90 for the controller, or <span>$</span>200 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
 
 We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to <span>$</span>290.
 With tariffs our cost per set is now <span>$</span>395 to <span>$</span>422 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
 
-#### "All-in-one", sensor and controller on a single board.
-The following shows the single board "all-in-one" device with sensor, electronics and controller all on one board.  This device still offers good performance in terms of linearity but with 12 bit precision.  It has a single ended analog signal path and uses the built-in analog input of the Teensy 4.0 (and therefore has fewer parts, costs less and is easier to hand assemble).
-
-<p align="center">
-<img src="Images/TCD1304-all-in-one-top_bottom.jpg" width="75%">
-<br>
-<img src="Images/TCD1304-all-in-one-perspective-p600.jpg" width="50%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-TCD1304 All-In-One Board, (a) bottom showing the sensor, (b) top showing the microcontroller board and pins for auxiliary functions, and (c) view showing the overall geometry.
-</i>
-</p>
-</p>
-The component costs are currently <span>$</span>86 including TCD1304 and Teensy, plus <span>$</span>18 for the PCB, for a total of <span>$</span>104. We generally assemble these in house. The passives are 0603 or larger. The two IC's are 8 pin, 0.65mm pitch. It takes us a few hours or about half of a day.
-
-If you use this with the provided firmware, in TCD1304Device2c.h look for and uncomment the line "// #define ALLINONEBOARD".  This configures the code to use the internal analog input of the microcontroller rather than the external ADC.
-
-#### Analog sensor board with gate drivers
-The following shows our analog-output sensor board.  This also has the single ended analog circuit as in the all-in-one board, and similar gate drivers. The board can be powered from 4V to 5.5V and accepts 3.3V to 5V logic to operate the CCD gates.  We developed this board to provide an actually useful alternative to the analog boards offered on some DIY sites.  The output is intended to be compatible with the inputs of typical processor boards in the Arduino ecosystem, but linearity and ability to meet the clocking requirements for the CCD sensor will depend on which Arduino ecosystem board and firmware you choose to use.   Running the board from our Teensy 4.0 controller and firmware, we found that it has very good linearity including for sharp spectral lines.
-
-<p align="center">
-<img src="Images/TCD1304_Analog.top.p600.jpg" width="37%">
-&nbsp;
-<img src="Images/TCD1304_Analog.bottom.p600.jpg" width="38%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-TCD1304 Analog Board, (a) top showing the circuits and connectors, (b) bottom showing the sensor.
-</i>
-</p>
-</p>
-Parts costs are currently <span>$</span>65 including the TCD1304, plus <span>$</span>18 for the PCB per the above, for a total of <span>$</span>83. The passives are 0603 and the ICs are SOT23 packages to make it a little easier for hand assembly.  It takes us perhaps 3 hours to build.
+### Comments on software files and bring up
 
 
-
-### Linearity and reproducibility 
-
-As noted, reproducibility is vitally important for any instrument. For a spectrometer, stability and linearity are critical prerequisites for reproducibility (as well as for basic capabilities such as signal averaging). CCD spectrometers are historically challenged by these criteria. We discuss this in the section titled [Linearity and Reproducibility in CCD Spectrometers](#on-linearity-and-reproducibility-in-ccd-spectrometers).  Included are results of our "stare-down" comparison of the present design and a widely used commercial instrument. The data illustrate the relationship between linearity, reproducibility and being able to produce meaningful data.
-
-
-### Construction of the spectrometer used for testing
-
-Construction of the spectrometer used for testing the new sensor is described below [(here)](#spectrometer-design-and-construction).
-We use a 1200/mm grating and 200μm entrance slit with a focal length of 2 1/4".
-Total cost of materials for the spectrometer is under <span>$</span>450, including the electronics (this repo), optics and mechanical parts.
-
-### Controller
-
-As noted, we operate the sensor board using our newly updated ***Instrumentation Controller*** based on the Teensy 4, with its NXP i.MXRT 1060 ARM7 MCU [(please click here)](https://github.com/drmcnelson/Instrumentation-Controller-T4.0-Rev3).
-The T4/NXP platform is somewhat unique among MCU boards in the Arduino ecosystem for its speed at 600MHZ, its high speed USB at 480Mhz and its multi-channel FlexPWM module with synchronized register update.  The latter is critical to the precise timing and functionality needed to achieve high-end performance metrics and operation over five orders of magnitude in exposure time.
-
-### Firmware
+#### Firmware
 
 The firmware [(here)](Firmware/), written for the T4, includes a header-only library to operate the sensor, and a "sketch" file (Arduino source code, similar to C++) that implements human readable commands and responses, operates the sensor to produce frames by clock or hardware trigger, and sends the data back to a host computer.
 
 We expect that the firmware provides all of the functionality you may want for almost any sort of experiment.  However, we provide the TCD1304 library and the complete source code so that you can modify it if you wish.   We work with the code using the Arduino IDE for compilation and Emacs as an external editor. 
 
-### Python user interface with graphical display
+#### Python user interface with graphical display
 
-The Python code directory [(here)](Python/) provides a program file **TCD1304Controller.py** that can function as a command line user interface with real time graphical display or as a class library to operate the instrument and save data to ASCII disk files, a program file **DataReader.py** that similarly can be used as a utility program or class library to work with and graph the saved data in 2-d or 3-d,
-and a collection of bash shell scripts that use DataReader.py to generate graphs of various sorts.
+The Python code directory [(here)](Python/) provides
+
+<div style="margin-left:1em;margin-right:1em">
+<ul>
+<li> <b>TCD1304Controller.py</b> a run-time controller program that can function as a command line user interface with real time graphical display or as a class library to operate the instrument and save data to ASCII disk files.
+</li>
+<li> <b>DataReader.py</b> an off-line class library and utility program to work with and graph the saved data in 2-d or 3-d
+</li>
+<li>
+A collection of bash shell scripts that use DataReader.py to generate graphs of various sorts.
+</li>
+</ul>
 
 The software design emphasizes flexible simplicity and performance, again with anticipation that scientist users can modify the Python code to their purposes.   The command "help" lists detailed help text from the controller and from the Python code.
+
+
+### Comments on construction of the spectrometer
+
+Construction of the spectrometer used for testing the new sensor is described below [(here)](#spectrometer-design-and-construction).
+We use a 1200/mm grating and 200&mu;m entrance slit with a focal length of 2 1/4".
+Total cost of materials for the spectrometer is under <span>$</span>450, including the electronics (this repo), optics and mechanical parts.
 
 
 ### Electronic design
 
 A tutorial on electrical design for CCD sensors and spectroscopy is included [here](#electrical-design).  The section begins with the datasheet and characteristics of the sensor, proceeds to signal conditioning and driving an ADC, and finishes with a section on the gate driver, residual charge transfer and elimination of ghosting. SPICE files are included in a subdirectory of the repo.  You can modify the SPICE files to investigate your own designs.
 
-### On charge clearance and other nuances of CCDs, ADCs and timing
+### Comments on details of charge clearance, CCDs, ADCs and timing
 
-In the closing sections of the technical tutorial, we present two somewhat more nuanced topics and implementation of their solutions in the hardware-locked state engine.  In the section on [residual charge effects](#residual-charge-effects-and-mitigation) we describe the phenomenology of harvesting charge from the photodetector region, develop a predictive model for "ghosting" and demonstrate clearance to below noise.  In the section on [details of CCDs and ADCs](#further-details-of-ccds-and-adcs) we describe an interaction that is important in reducing non linearity to a few tenths of a percent INL. Finally, we describe the implementation of these ideas in our [hardware locked state machine](#orchestration-and-the-idling-engine-state-machine).
+In the closing sections of the technical tutorial, we present two somewhat more nuanced topics and implementation of their solutions in the hardware-locked state engine.  In the section on [residual charge effects](#residual-charge-effects-and-mitigation) we describe the phenomenology of harvesting charge from the photodetector region, develop a predictive model for "ghosting" and demonstrate clearance to below noise.
 
-### Fab files (Gerber, BOM) and codes
+In the section on [details of CCDs and ADCs](#further-details-of-ccds-and-adcs) we describe an interaction that is important in reducing non linearity to a few tenths of a percent INL. Finally, we describe the implementation of these ideas in our [hardware locked state machine](#orchestration-and-the-idling-engine-state-machine).
+
+### Closing comments on contents and getting boards
 
 The fab files and code provided in this repo, and in the controller repo, plus some cabling and a host computer, should be sufficient to assemble the boards and get your detector system up and running.  Feel free to contact me for consultation or pre-assembled boards (time permitting).  And needless to say, donations are very much appreciated, please find and "click" the sponsorship button above.
 
 
+***
+***
 
- ***
-## High-level description of the hardware-firmware-software architecture
+## Getting it all up and running
 
-The sensor board is operated through four input pins, a clock and two gates plus a fourth for the "convert" pin of the ADC, and an SPI interface which retrieves the data from the ADC.  These connect to the controller and the controller in turn connects to the host as a serial port device over USB.  The controller also provides a trigger input and sync output and additional pins that can be used to interact with other equipment.  
+The complete system comprises a sensor board, controller board, host computer and firmware and software.
+- The **sensor board fab files** are in the [TCD1304 hardware sub-directory](Electrical_Designs/TCD1304_SPI_Rev0.2b).
+- The **controller fab files** can be downloaded from our [repository for the controller](https://github.com/drmcnelson/instrumentation-controller-t4.0-rev3).
+- The **firmware files** are in this repository in [the firmware sub-directory](#firmware).
+- The **host client software files** are in this repository in [the Python sub-directory](#python).
+
+The above, plus some cabling and a host computer, should be all you need to build and operate the detector system.  If you get stuck, contact me.
+
+This is what it looks like, sensor board on the left, controller on the right, connected by a ribbon cable and power. (Power is managed by the controller).
+  
+<div align="center">
+<img src="Images/TCD1304_sensor_system_photo_p600.jpg" width="40%">
+</div>
+<br>
+
+As a preface to the detailed instructions for obtaining and working with the boards and software we first present the following overview of how the hardware and software all go together and work with each other.
+
+### Overview of the hardware-firmware-software architecture
+
+The **sensor board** is operated through four input pins, a clock and two gates plus a fourth for the "convert" pin of the ADC, plus an SPI interface which retrieves the data from the ADC.  These are all carried over the ribbon cable.
+
+The **controller** connects to the host over USB and appears to the host as a **serial port device**.  The commands and responses are all ASCII, data is asynchronous binary or ASCII.
+
+The controller also has a trigger input, a sync output, additional digital i/o pins, a precision voltage reference output (2.048V) and analog inputs.  We often use the trigger, sync or dio pins to synchronize with other equipment and the voltage reference with an analog input to read a thermistor.
 
 <p align="center">
 <img src="Images/High-Level-Architecture.jpg" width="60%">
 </p>
 
-The controller operates the sensor device with its FlexPWM  module programmed to serve as timing generator for the clock, gates and ADC convert signals, and its SPI module to read the ADC. A small set of interrupt service routines maintain frame counters, measure exposure times, and so forth.
-At the end of the readout, the data record and the various parameters that accompany the data record are organized into a C struct as a "frame" and put onto a ring buffer.  In the main thread, the function loop() checks the ring buffer, sends pending data frames to the host, and processes command inputs from the host computer.  Every command is acknowledged by sending "DONE" back to the host.
+The controller has a **FlexPWM** module which is programmed to serve as timing generator for the clock, gates and ADC convert signals, and an **SPI module** to read the ADC. A small set of interrupt service routines maintain frame counters, measure exposure times, and so forth.
+
+Completed frames comprising the data and various parameters are organized under a C struct and put onto a **ring buffer**.  In the main thread, the function loop() checks the ring buffer, sends pending data frames to the host, and processes command inputs from the host computer.  Every command is acknowledged by sending "DONE" back to the host.
 
 <p align="center">
 <img src="Images/High-Level-code-diagram.jpg" width="60%">
 </p>
 
-The Python code running in the host, represents the sensor device and its controller through a class object, TCD1304CONTROLLER.  A multiprocessing thread TCD1304port listens to the port to receive data frames and messages sent in response to commands, and interacts with the main thread through a set of queues; the data queue, a queue for commands to send to the controller and a graphics queue for real time display.  The graphics window runs in a separate thread also.
+The Python code, running in the host, represents the sensor device and its controller through a class object, TCD1304CONTROLLER.  A multiprocessing thread TCD1304port listens to the port to receive data frames and messages sent in response to commands, and interacts with the main thread through a set of queues; the data queue, a queue for commands to send to the controller and a graphics queue for real time display.  The graphics window runs in a separate thread also.
 
-Thus we have two levels of buffering, one in the controller and one in the host software, and commands and data are serialized on both ends of the interconnection between the host and controller.  The commands and responses are all simple human readable ASCII.  Data can be transferred as binary or ASCII.
+Thus we have two levels of buffering, one in the controller and one in the host software, and commands and data are serialized on both ends of the interconnection between the host and controller.
 
-The sensor board internals include the TCD1304DG sensor, gate drivers, analog signal conditioning and ADC.  The external interface comprises the three gate inputs, an input to command the ADC and SPI to retrieve the data.
+The sensor board internals include the TCD1304DG sensor, gate drivers, analog signal conditioning and ADC.  The external interface comprises the three gate inputs, an the conversion command input to the ADC and the SPI interface to retrieve the data.
 
 <p align="center">
 <img src="Images/High-Level-SensorBoard.jpg" width="25%">
 </p>
 <br>
 
-Achieving linearity and reproducibility is to a large extent a function of hardware and firmware. The analog subsystem and ADC provide linear response to spectroscopic signals, the gate drivers enable effective retrieval of charge and the firmware provides effective operation.
+Achieving linearity and reproducibility is a collaboration of hardware and firmware. The analog subsystem and ADC provide linear response to spectroscopic signals, the gate drivers enable effective retrieval of charge and the firmware provides effective timing to manage the state of each component, control exposures and retrieve data.
 
-***
-## Getting it all up and running
-This sensor board is intended to be used with our new [Teensy 4 (T4) based controller](https://github.com/drmcnelson/Instrumentation-Controller-T4.0-Rev3). 
-The files provided here (gerbers and code) and in the controller repo, plus some trivial cabling and a host computer (we recommend Linux for the best frame rate performance) should be sufficient to build and operate the boards. 
-
-If you are using the "All-In-One", then you have the TCD1304 and circuitry and the Teensy 4.0 all on one module. The gerbers are provided in their own directory in this repo.  There is one macro switch in the firmware that you need to uncomment to compile for the "All-In-One" board.
 
 ### Assembling or Obtaining boards
-You can assemble the boards yourself, or if you prefer, please feel free to contact me for pre-assembled boards.
+You can assemble the boards yourself, or if you prefer, please feel free to contact me to coordinate with a PCBA service or send you pre-assembled boards (depending on supply).
 
 If you want to assemble your boards, and this is your first time assembling an SMT board, search for an introduction to DIY SMT assembly, [for example here](https://www.kingfieldpcb.com/essential-tips-for-diy-smt-assembly/).
 
-Here are some notes on how we do assembly in our shop.
+Here are some notes on how we do assembly.
 We order PCBs from AllPCB, JPLPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
 
 ### USB connection
 We recommend using a powered USB hub with switches to turn individual USB devices off and on. When you shop for this, make sure it supports high-speed (at least USB2.0) and can supply at least 1A per port.  For example, a powered 7-port USB hub should be able to supply at least 1A x 5V x 7 ports = 35W.  
 
 ### Loading the firmware
-After the boards are assembled, you will need to install the Teensy board in the controller, and compile and load the code into the Teensy.  You will most likely want to use the Arduino IDE for this.  Teensy is well integrated into the IDE. [See here for setup instructions.](https://www.pjrc.com/teensy/td_download.html)   The Teensy needs to be connected by USB to your host computer for this step.
+After the boards are assembled, you will need to install the Teensy board in the controller, and compile and load the code into the Teensy. (If I send you boards, this will already be done). You will most likely want to use the Arduino IDE to program the controller. See here for [instructions to setup the Arduino IDE for Teensy.](https://www.pjrc.com/teensy/td_download.html)   The Teensy needs to be connected by USB to your host computer for this step.
 
-The firmware codes are found in the repo in the Firmware subdirectory
+The firmware codes are found in the repo in [the Firmware subdirectory](#firmware).
 
-(In the following, the "260419" in the directory and file name, is the date of this version of the firmware.  If there is a newer version when you read this, use that one.)
+	(In the following, the "261210" in the directory and file name, is the date of this version of the firmware.  If there is a newer version when you read this, use that one.)
 
-    TCD1304Device_Controller_260419/
+    TCD1304Device_Controller_261210/
     
-      TCD1304Device_Controller_260419.ino  - The controller program with CLI
+      TCD1304Device_Controller_261210.ino  - The controller program with CLI
     
       TCD1304Device2c.h  -  A header-only C++ library for the TCD1304 and Teensy4.x (iMXRT106x)
       
@@ -432,18 +660,36 @@ The firmware codes are found in the repo in the Firmware subdirectory
 
 The Arduino IDE requires that the "ino" file and directory have the same name.
 
-To load firmware into the "All-In-One" board, open the file **TCD1304Device2c.h** in a text editor or find its "tab" in the Arduino IDE, and un-comment the following line. It is at line 24 in the current version of the file.
+#### Hardware gain setting
+
+As of this update, the default amplifier gain setting for the sensor board is gain = 1 on each side of the differential amplifier (gain = x2 overall).  As shown in the graphical metrics data, the output swing of the TCD1304 is to 1.8V.  And, rather than saturation, that voltage seems to be a circuit limit in the output the sensor chip.  (The original release of the hardware was configured per the TCD1304 datasheet which says the chip saturates at 600mV, this is  corrected in this release.)
+
+Gain is configured in the second stage amplifier IC5, the THS4521. This is a fully differential amplifier, or FDA. The gains are equal to R12/R10 and R13/R9.  
+  
+  The default configuration provides a full scale range of about 4V.096.  This  corresponds to a gain of 1 on each side of the FDA.  We use 1.00K, 0.1%, 1/10W resistors for all four of R9, R10, R12 and R13.
+  
+  If you decide to customize the gain setting, make sure that you use 0.1% tolerance resistors or better and be sure to match the gains on each side of the FDA.  Remember that the output of the TCD1304 is from 2.5V and swings downwards.  Set RV1 to the midpoint of your swing.  If you are using high gain and clipping, be careful that your dark level is at least 50-100mV above zero so that you can accurately measure the noise and variance.
+  
+  Finally, save the gain setting in the controller's EEPROM, like this
+  
+  		TCD1304Controller>  store gain 1
+
+
+#### Support of earlier releases
+
+With this release, the All-In-One will return to its own repository.  We will be updating that soon.  We do retain a directory for the FAB files and the TCD1304 library still supports the AIO through a macro.  However, at the current performance metrics for the 16 bit sensor system, an MCU analog input is simply not a satisfactory alternative.  That said, the macro for the AIO is still present in TCD1304Device2c.h,
 
       //#define ALLINONEBOARD
 
+#### Customizing your code
 
-If you want to customize the firmware, it is recommended to create a new directory, copy the files to that directory and rename the ino file per the above.
+If you want to customize the firmware, it is recommended that you create a new directory, copy the files to that directory and rename the ino file per the above.
 
-After installing the Arduino IDE and Teensy package, you should be able to double click on the ino file to start an IDE session, or start the IDE and navigate to the directory and open the file.  
+After installing the Arduino IDE and Teensy package, you should be able to double click on you new .ino file to start an IDE session, or start the IDE and navigate to the directory and open the file.  
 
 ### Setting up and running the Python codes
 
-Python codes and Bash scripts for operating the TCD1304DG sensor and working with the data, all under Linux, are provided in the repo under the subdirectory Python/.
+Python codes and Bash scripts for operating the TCD1304DG sensor and working with the data, all under Linux, are provided in the repo under the [Python subdirectory](#python).
 
 The codes have been used with the Fedora Cinnamon Spin, which you can [download from here](https://fedoraproject.org/spins/cinnamon).   This uses xorg rather than Wayland, the desktop is Win7-like and it is easy to work with terminal windows. We have also done some preliminary testing in Ubuntu.
 
@@ -452,9 +698,9 @@ The codes have been used with the Fedora Cinnamon Spin, which you can [download 
 The command to install the Python environment and libraries used by the codes is as follows (in Fedora, use apt-get or aptitude in Ubuntu):
 
     $ sudo dnf install python python-numpy python-scipy python-matplotlib python-pyserial
-      
 
-#### Setting up the user software for the TCD1304 boards
+#### Setting up the Python TCD1304 software
+
 To setup the Python codes from this repo, unpack or download the files from the repo's Python subdirectory to a directory on your Linux machine; somewhere under your personal user directory works just fine.  And, set the permissions to allow execute  (chmod a+x *.py, and chmod a+x *.sh).
 
 Here is a list of the files provided in the Python directory
@@ -469,56 +715,52 @@ Here is a list of the files provided in the Python directory
 
     SetupPATH.sh           - Adds the code directory to PATH
         
-    GraphTCD130Spectrum.sh - Offline graphics using DataReader.py
+    Graph*.sh              - Analyses and graphics using DataReader.py
     
     Calibration2           - example wavelength calibration
 
 <br>
 
-#### Running the user command interface with real-time display and post collection shell scripts
+#### Running the client software
 
-You will want to add the directory for the Python and bash scripts to your PATH. You can do this by adding the following line to your .bashrc.  Alternatively you can run this from a command terminal, but you would then need to do it each time.  Note that the command begins with ". "
+You will want to add the directory for the Python and bash scripts to your PATH. You can do this by adding the following line to your .bashrc.  The same command can be run from a terminal session for that one session.  Note the leading ". "
 
     $ . pythoncodesdirectory/SetupPATH.sh
   
-After all of the above, make sure that your sensor controller is connected to your computer with a USB cable, that the cables are connected correctly if you are using the two board implementation, and then turn on the power and wait about 1/2 minute.
+Make sure that your sensor controller is connected to your computer with a USB cable, that the cables are connected correctly if you are using the two board implementation, and then turn on the power and wait about 1/2 minute.
 
 Now you can run the controller program.
 
     $ TCD1304Controller.py
 
-The controller should open a grahics window.  The desktop will look something like this.
+The controller should open a graphics window.  The desktop will look something like this. (This spectrum is with an early exploratory platform. See the images at the top for actual spectra from the present hardware.)
 
 <p align="center">
 <img src="Images/Screenshot_from_2026-01-04_17-29-11.jpg" width="60%">
 </p>
 
-Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides commands to wait, save to disk, run commands from a file, run shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing of the help output can be found in the repo [here](Python/TCD1304.help).  A summary of some of the most often used commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
+Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides high level commands such as wait, loop, save to disk, batch and shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing of the help output can be found in the repo [here](Python/TCD1304.help).  A summary of some of the most often used commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
 
+#### Firmware command line interpretor
 **The firmware** provides commands at three levels.  The high level commands include the following to collect clocked or triggered data.
 
-       tcd1304cli> read <n frames> <exposure>
        tcd1304cli> read <n frames> <exposure> <frame interval>
-       
-       tcd1304cli> trigger <n frames> <exposure>
        tcd1304cli> trigger <n frames> <exposure> <frame interval>
 
-The first form collects "back-to-back" frames with exposure time congruent with the frame interval.  This accommodates intervals as short as 8 to 20 msecs depending on the master clock period (see the command "set clock ...").
-We refer to this a "PIT mode" or "single pulse mode".
-Dark noise has a minimum at about 10-20 msecs.
-There is no effective upper limit on exposure time in this mode, apart from the increase in registering cosmic rays. Signal averaging can be done on line (see **add**) or after data is save to a file.
+These commands collect a set of frames with the specified exposure and frame interval, controlled in entirety from the FlexPWM.  The shortest exposure is around 10usec, depending on the master clock setting.  The frame interval has allow time for readout and transfer to the host. Readout runs after exposure. After readout completes, the FlexPWM runs an idle state that keeps the detector free of residual charge and stabilizes the ADC and voltage reference (against transients at the start of the next read).  The times are entered in seconds.  The metrics listed at the top of the document were obtained in this mode.
 
-The second form collects fast "frame sets" with short exposure times using a timing architecture we refer to as "pulse loop mode". The exposure time in this mode can be as short as 10&nbsp;μsecs depending on pulse widths.  The frame interval needs to be at least the readout time plus the exposure time, c.f. 10msec for a 1msec exposure with the master clock period at 0.6usec or faster (see the command "set clock ..."). Signal averaging is available for this mode, too.
+We retain an early form of the read command for back-to-back exposures.  These are run from the PIT (program interval timer) and an ISR.  The readout is launched by the ISR and runs during the next exposure. The shortest exposure for back to back exposures is therefore about 8msecs.  The readout uses the FlexPWM, but the exposure timing is entirely in the PIT.
+
+       tcd1304cli> read <n frames> <exposure>       
+       tcd1304cli> trigger <n frames> <exposure>
 
 The trigger input can be configured as follows, where \<option\> can be any of rising, falling or change, pullup or nopullup, or pin \<pin-number\>.
 
        tcd1304> configure trigger <option>
 
-For kinetic studies using back to back exposures, the following command can be used to configure the pulse sequence to run "cleaning pulses" before each exposure. You can read more about this [here](#residual-charge-effects-and-mitigation).   The 260419 firmware provides a second parameter for the pulse period, at least 5usec is recommended. The pulse loop architecture described above takes care of clearing pulses internally.
+**Middle level commands** including **setup pulse loop...**, **setup pulse..**, **setup timer**, **start** and **trigger**, provide data collection capabilities with detailed control of the timing for the pulse sequence that operates the sensor.
 
-       tcd1304cli> configure clearing pulses <n> [<period(secs)>]
-
-Middle level commands including **setup pulse..**, **setup pulse loop...**, **setup timer**, **start** and **trigger**, provide data collection capabilities with detailed control of the timing for the pulse sequence that operates the sensor.  There is also a complete set of low level commands for register level access to the FlexPWM timing generator in the MCU.
+**Low level commands** provide register level access to the FlexPWM timing generator in the MCU.
 
 **The Python controller program** saves incoming data onto a queue. The command **save \<filespec\>** retrieves and writes the data to disk.  The command **clear** empties the data queue without writing to disk.  The saved data includes the "0" frame. The first exposure interval is frame 1.
 
@@ -549,260 +791,7 @@ To list all of the available variable names and data associated with a file,
 The data files are in ASCII and human readable.  If you wish, you can  work with the files using a spreadsheet program.  The advantage of DataReader.py, whether you use it from the command line or as a library, is that it parses the file into Class objects and you can use the full power of the Python libraries to work with the data.
 
 
- ***
-## On Linearity and reproducibility in CCD spectrometers 
-
-In this section we discuss linearity and reproducibility, in a practical sense, as related to CCD spectrometers. After defining terms and concepts, we show data comparing the present design and a widely used commercial instrument.  These illustrate the basic concepts and establish in a small way the "facts on the ground".
-
-Linear response for a spectrometer means that the  measured response S is proportional to the number of photons P impinging on the detector. For a change in intensity at pixel "n", we expect that ΔS<sub>n</sub> = c<sub>n</sub> ΔP<sub>n</sub> where c<sub>n</sub> is a constant.  
-
-When a system is linear we should see that (a) spectra collected with different exposure times agree with each other  (S<sub>1</sub>/t<sub>1</sub> = S<sub>2</sub>/t<sub>2</sub>), (b) ratios of peak heights are constant (S<sub>λ<sub>a</sub></sub>/S<sub>λ<sub>b</sub></sub> at t<sub>1</sub> = S<sub>λ<sub>a</sub></sub>/S<sub>λ<sub>b</sub></sub> at t<sub>2</sub>), and when summed the result agrees with that obtained by a single measurement with the combined exposure time S = S<sub>t1</sub> + S<sub>t2</sub> = S<sub>t1+t2</sub>.
-
-Notably our linearity criterion was expressed as a change in P and S.  Normally we would apply the above rules after subtracting a noise or background signal. Conveniently, for this kind of sensor, the dark noise S<sub>D</sub> is proportional to exposure time in the range of exposure times greater than 20msec and for this sensor system the electrical noise is several orders of magnitude smaller than the dark noise.  Therefore, for these longer exposure times, the total intensity (S = S<sub>P</sub> + S<sub>D</sub>) should also be linear.
-
-That said, there are a few ways in which spectrometer response can be non-linear. Some of these can be corrected numerically provided the non-linearity meets certain mathematical criteria.  For example, measured values should at least be monotonically increasing in exposure time so that there can exist a unique mapping between a measurement and its corrected value.
-
-However, some non-linearities involve bandwidth or line shape. And while a valid correction might exist, it is most often far easier and far more reliable to start with an instrument that has linear response.
-
-So far we have talked about linear reproducible response to the signal produced by the sensor. We will next show some examples, give mention to another class of behaviours associated with the physics of moving charge within the sensor, and then finish with some introductory remarks on [the time domain problem in reading a CCD](#the-time-domain-challenge-an-introduction-to-ccd-readout) and how this leads to certain types of non-linearity. Detailed discussion of anomalies associated with charge distribution and effects of timing on linearity are included at the end of the README beginning with the section on [gate drivers and analog integrity](#gate-driver-and-analog-signal-integrity).
-
-Let's look at some data.
-
-### Spectra
-The following are fluorescent lamp spectra, from the present design and from a commercially produced spectrometer.  Notice that the line at 436nm in the new instrument is about twice the height of the 546nm line whereas in the commercial instrument it is attenuated by a factor of 4.  The lines at 436nm and 546nm correspond to well known lines of Hg.  Their tabulated intensity ratio is approximately 2:1, similar to that obtained with the new instrument (a) [("Strong lines of Mercury", NIST)](https://www.physics.nist.gov/PhysRefData/Handbook/Tables/mercurytable2.htm).
-
-<p align="center" >
-<img src="Images/SpectralResponseComparison.jpg" width="90%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Fluorescent lamp spectrum, (a) new sensor and (b) commercial instrument.
-</i>
-</p>
-</p>
-
-This seems like a simple test.  But some care is appropriate.  One way to alter the spectrum is to simply misalign the sensor.  But then the effect should be systematic.  In this instance the intensities of the other lines in the commercial instrument seem inconsistent with the large difference in the 436nm line.
-
-The following shows the spectrum from the new instrument with the y axis expanded so that we can see the structure in the region around 590nm. We see that the lines are a little sharper compared to the commercial instrument.
-<p align="center" >
-<img src="Images/Desklamp_ND0700_0.025sec.zoom.jpg" width="40%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>Spectrum from the new instrument with expanded intensity scale to show detail around 590nm and 615nm.
-</i>
-</p>
-</p>
-
-### Intensity
-The following shows the raw intensities versus exposure time for  four of the peaks that appear in the above spectra from the present design and from the commercial instrument.  We select the strongest two lines, at 435nm and 546nm, and the smaller peak at 542nm and the wider peak at 487nm.
-
-In a linear instrument, all of these intensities should rise linearly with exposure time or overall intensity. For the new sensor (a), the curves are indeed straight lines from near the origin until near  saturation. For the commercial instrument, most of the range is not linear.  We will see more explicitly how this effects relative peak heights.
-
-<p align="center" >
-<img src="Images/Comparison_TCD1304_ND1200_Flame-S_ND1500_peaks_1sec.jpg" width="90%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Intensity versus exposure time for four spectral lines for (a) the present design and (b) the commercial instrument.   The present design demonstrates linear response.
-</i>
-</p>
-</p>
-
-#### The Myth of Global Polynomial Correction
-
-The linear response observed on the left is the standard to which every instrument should aspire; it should be a baseline expectation in scientific measurement. We will digress briefly to address the common methods vendors use to gloss over the non-linear response seen on the right.
-
-There is a widespread practice in commercial spectroscopy to claim that hardware non-linearity can be corrected through the pixel-wise application of a global polynomial:
-
-$$S(A_n​)=a_0​+a_1​A_n​+a_2​A_n^2​+a_3​A_n^3​+\ldots$$
-
-where $A_n$​ is the raw intensity of pixel $n$ and the coefficients $a_i​$ are assumed to be constant across the array. In nearly every case, this is a metrological myth. Such a model is fundamentally out of sync with the reality of any instrument where response is limited by bandwidth or slew. In those systems, the non-linear response is not a static property of an individual pixel, but a dynamic function of the signal’s geometry across a set of pixels.
-
-To demonstrate this failure, we evaluated the polynomial coefficients required to linearize the response of the commercial instrument shown in (b) for two specific mercury (Hg) lines: 435nm and 546nm.
-
-The results are stark: the narrow, sharper peak requires second- and third-order coefficients that are nearly triple those of the broader peak. This proves that the required "correction" is a direct function of the **steepness** (the dV/dt) of the spectral line. For a slew-limited instrument, the claim that data can be corrected by a simple, pixel-wise polynomial is mathematically irreconcilable with the physical behavior of the sensor.
-
-<div align="center">
-<table style="width: 60%">
-<thead style="border-bottom: 2px solid grey;">
-<tr>
-<th style="font-weight: 600">Spectral Line</th>
-<th style="font-weight: 600">a<sub>0</sub>(x<sup>0</sup>)</th>
-<th style="font-weight: 600">a<sub>1</sub>(x<sup>1</sup>)</th>
-<th style="font-weight: 600">a<sub>2</sub>(x<sup>2</sup>)</th>
-<th style="font-weight: 600">a<sub>3</sub>(x<sup>3</sup>)</th>
-</tr>
-</thead>
-<tr>
-<td>Broad peak (546nm)</td>
-<td>-0.011</td>
-<td>1.169</td>
-<td>-0.616</td>
-<td>0.6320</td>
-</tr>
-<tr>
-<td>Narrow peak (435nm)</td>
-<td>-0.034</td>
-<td>1.56</td>
-<td>-2.04</td>
-<td>1.78</td>
-</tr>
-</table>
-</div>
-<br>
-
-With a moments consideration of the above, it can be appreciated that the non-linearity of the commercial instrument is not numerically correctable in any practical way.  Do not be fooled by the canard of "polynomial correction".
-
-### Aside, why is this about slew rather than bandwidth?
-Considering the roll-off in the commercial instrument we have to conclude that the commercial instrument suffers from inadequate slew because the attenuation is non-linear;  it is a function of intensity and width together rather than a function of only intensity or only width.
-
-In spectroscopy we often have fixed spectral line widths $d\lambda$.  Therefore, when intensity I increases, the quantity $I/d\lambda$ increases with it.  On readout $I/d\lambda$ become $dV/dt$ (as we will discuss in a moment).  This means that as the signal increases we are asking the signal chain for greater "slew".  For the narrower spectral lines, the signal chain on the right is not able to deliver this and begins to fall behind.  We see that as roll-off.
-
-This is different from a bandwidth limited signal chain, or one with a low pass filter. There the attenuation is a function of dt only (i.e., not dV/dt),  For a given spectral line with a fixed width, the attenuation is constant.  The response of the instrument is weakened, but it is still linear.   When the limitation is bandwidth only, we see linear response until something else saturates.
-
-We see from the data on the left that the sensor by itself is linear over almost of its range from noise to full well.  Therefore the roll-off on the right is in the signal chain and it is most likely to due to a slew type of non-linearity.  We will take this up again in the section on electrical design.
-
-### Consistency and practical reproducibility
-A simple test for consistency and practical reproducibility is to collect spectra at a different exposure times or with the light source at a few different distances with source and aperture aligned on a rail.  Either of these methods will vary the number of photons and hence the number of electronics registered in each pixel.  When the sensor system is linear, we should be able to scale by exposure time (or R<sup>2</sup>) and obtain the identical spectrum apart from the difference in signal to noise ratio.
-
-Here is the result varying exposure time for the new sensor (the present design) and for the commercial instrument.  As we noted in the introduction, the spectra produced by the new sensor are nearly identical apart from noise.
-
-<p align="center" >
-<img src="Images/Comparison_TCD1304_ND1200_Flame-S_ND1500_overlays.jpg" width="90%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Spectra normalized to exposure time for the (a) the present design and (b) the commercial instrument. </i>
-</p>
-</p>
-
-For the present design, spectra are demonstrated to be linear, reproducible and consistent across a wide range in intensity.  For the commercial the spectra are clearly not consistent. Perhaps, if we could reproduce exposure conditions exactly we might see the same spectrum twice but it would have no meaning. For the commercial instrument we have no feasible solution for the inverse problem to convert it data back to any sort of radiometric truth.  To be able to say something that is meaningful, we need to have data that is linear, reproducible and consistent over a realistic range of experimental conditions.  We refer to this criterion as **practical reproducibility**.
-
-### Peak height ratios
-We reasonably expect that in a reliable instrument ratios of intensity should not change when we change intensity or exposure time. 
-First, we expect that spectra should have the same appearance in terms of how large one peak is compared to another when we repeat a measurement. Second, quantitative comparison of intensities is a basic element of many experimental protocols.
-
-The following set of figures shows ratios of peak heights as a function of exposure time.  The present design shows roughly constant peak height ratios until one of the peaks in the ratio reaches saturation.
-
-<p align="center" >
-<img src="Images/Comparison_TCD1304_ND1200_Flame-S_ND1500_peaks_ratios542nm_546nm_1sec.jpg" width="90%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Peak height ratios for the lines at 546nm and 542nm versus exposure time in (a) the present design and (b) the commercial instrument. </i>
-</p>
-</p>
-
-<p align="center" >
-<img src="Images/Comparison_TCD1304_ND1200_Flame-S_ND1500_peaks_ratios435nm_546nm_1sec.jpg" width="90%">
-<br>
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Peak height ratios for the lines at 435nm and 546nm versus exposure time in (a) the present design and (b) the commercial instrument.  The correct ratio is close to 2:1 with the line at 435nm the larger.</i>
-</p>
-</p>
-
-### Some further phenomena
-The above are examples of non-linearity in the conventional sense of linear response of a circuit and digitizer to an analog signal.  There are two further issues that can effect linearity in a different way.
-
-#### Baseline integrity
-Baseline or background subtraction is often a necessary step in extracting intensity data from spectra.  There are a number of ways to do this, for example using dark spectra or regions of spectra where the experiment produces little intensity.  The former assumes the background is independent of the signal of interest and the latter assumes background is dominated by the dark noise of the detector rather than light.
-
-The following shows a fluorescent lamp spectrum from [Wikipedia](https://upload.wikimedia.org/wikipedia/commons/8/83/Fluorescent_lighting_spectrum_peaks_labelled.png).
-
-Notice the anomalous baseline to the blue side of the sharp peak at 631nm.  The shape is not like dark noise nor any sort of room lighting.  The important point about this for the present discussion is that it is not easily corrected.
-<p align="center">
-<img src="Images/Fluorescent_lighting_spectrum_peaks_highlighted.jpg" alt="Fluorescent lamp spectrum, HR2000" width="50%" >
-<p align="center" style="margin-left:5em;margin-right:5em">
-Fluorescent lamp spectrum.<br>
-<a href="https://commons.wikimedia.org/wiki/File:Fluorescent_lighting_spectrum_peaks_labelled.png">Original:  Deglr6328 at English WikipediaDerivative work:  H Padleckas</a>, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>,<br>via Wikimedia Commons
-</p>
-</p>
-
-#### Residual image (carry-over)
-In studies of dynamic phenomenon, we are interested in the intensity registered in the detector during the time of a particular exposure.
-In CCD detectors there is always some residual charge that is carried over to the next frame. The magnitude of this carry-over effect depends on how the shift gate is driven.  A detailed discussion is included at the end of the section on [Residual Charge and Mitigation](#residual-charge-effects-and-mitigation).
-
-### The Time-Domain Challenge: An Introduction to CCD Readout 
-An important point for the present discussion is that the CCD sensor records a discrete pattern of light in space (or wavelength), and on readout, this spatial map is converted into a discrete series of voltages in time. Accordingly, a sharp spectral line—an abrupt spatial gradient—becomes a high-speed pulse in the time domain.
-
-This transformation is what separates spectroscopy from general signal acquisition. While an audio or RF circuit might tolerate slight phase shifts or non-linearities near its Nyquist limit, a CCD spectrometer must render a full-scale voltage step from one pixel to the next with absolute fidelity. If the analog front-end lacks the bandwidth or slew rate to settle within that pixel's timing window, the 'wavelength' data is irrecoverably smeared.
-
-The following provides an introduction to how a spectrum or image is acquired from a CCD detector. Later we describe how the detector works in more detail and connect the several aspects of its operation to measures needed to reduce noise and achieve good linearity.
-
-The following depicts a circuit model for our simplified linear CCD, an array of pixels each compromising a photodiode and capacitor connected by a switch to one element of an analog shift register.
-
-<p align="center">
-<img src="Images/Device_simplified_single_channel.jpg" alt="CCD Readout" width="45%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-(From an archived application note, Toshiba)
-</p>
-</p>
-
-The following shows the structure of a pixel in our simplified notional CCD, pink indicates n-doping. The shift gate (SH) opens a channel and biases the shift register to harvest charge from the photodiode.  The electrode labeled φ belongs to the readout register.
-
-<p align="center">
-<img src="Images/DeviceInternals_pixel.jpg" alt="CCD Readout" width="25%">
-</p>
-
-The following depicts the process for moving charge along the readout register (in the direction orthogonal to the plane of the above diagram). At the completion of each clock cycle (typically 2 or 4 clock pulses) charge has been shifted one step to the right. The charge at the last element is converted to a voltage and presented at the output.
-
-<p align="center">
-<img src="Images/ccdclockedreadout.jpg" alt="CCD Readout" width="70%">
-</p>
-
-An important point for the present discussion is that the CCD records a discrete patten of light in space (or wavelength) and on readout this pattern becomes a discrete series of voltages in time.  Accordingly, a sharp spectral line becomes a short pulse in time.  This is what makes spectroscopy different from other signal acquisition scenarios.
-
-#### What does this mean for circuit design?
-In designing circuits for acoustics or radio frequency work, we might think in terms of a Nyquist frequency and we might accept some small non-linearity for signals approaching this "cutoff". But in a CCD spectrometer (or imaging system) a full scale step in voltage from one sample to the next can be a legitimate feature that has to be rendered to a meaningful digital representation. We can think of this in terms of bandwidth (units of 1/t) or in terms of dV/dt (units of V/t).
-
-The following graph shows the Fourier transform of the above spectrum (blue) and the response curve (orange, y2 axis) for a simple single pole low pass filter with cutoff frequency at 1/2 of the sample rate. Naive filtering of this sort results in about 10% attenuation for the high frequency components that may be important for linear response to narrow spectral lines.
-
-<p align="center">
-<img src="Images/Fl_0.02s_frameset64.20250710.101229.398269.lccd.rfft-tscaled.jpg" alt="CCD Readout" width="40%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-Fourier transform of the fluorescent lamp spectrum (blue) and single pole f/2 filter (orange).
-</i>
-</p>
-</p>
-
-Now let's look at dV/dt. Here we graph the spectrum as dV/dt versus time (as read from the sensor). The spectral line at 436nm that is markedly stronger in the present design instrument also has the largest dV/dt.
-In electronics, dV/dt is related to *slew*.
-
-<p align="center">
-<img src="Images/Desklamp_ND0700_0.025sec.dvdt.jpg" alt="Fl Lamp Specrtum, dV/dt at ADC" width="45%">
-<p align="center" style="margin-left:5em;margin-right:5em">
-<i>
-First derivative (dV/dt) of the fluorescent lamp spectrum.
-</i>
-</p>
-</p>
-
-There are a number of ways in which circuits can be slew-limited. Current-starving the sample and hold capacitor in an ADC is perhaps one of the more popular methods.  Choosing an OPAMP with too small a maximum slew is another.   And a well-abused emitter follow is a third method that seems popular in the DIY ecosystem.  As we will see the difference in cost to do this correctly is small.
-
-For the purposes of a scientific instrument, true linearity must be maintained across the full range of observable line shapes—from broad fluorescence to nearly-delta-function atomic lines. Achieving this requires more than just high-speed components; it requires a design that accounts for the dynamic load of the ADC and the specific current-sourcing needs of the signal path. We discuss the hardware implementation and the critical role of slew-rate margins in the [Section on Electrical Design](#electrical-design).
-
-However, raw speed is only half of the equation. Even with a perfect analog front-end, the internal device physics of the CCD—specifically the transport of charge through the silicon lattice—introduces subtle non-linearities and 'memory effects' on a finer scale. To achieve metrology-grade results, these detector-level artifacts must be mitigated through precise timing and thermal stability. We take up these subjects in the final sections of this documentation, after establishing the necessary electrical prerequisites.
-
 ---
-## Setup for linearity testing
-
-The equipment list for our linearity study is as follows.  Construction of the spectrometer is described below.
-
-<ol>
-<li> Spectrometer</li>
-<li> Fluorescent lamp and green LED</li> 
-<li> Neutral density wheel filter for attentuation (individual filters can be used instead)
-<li> 200μm optical fiber
-<li> Miscellaneous mechanicals to hold the lamp, ND filter and fiber.
-</ol>
-
-<p align="center">
-<img src="Images/FluoresdentLinearityMeasurements.jpg" alt="Linearity Measurements" width="60%">
-</p>
-
-Once set up and aligned, the mechanical configuration remains fixed through the duration of the measurements.  The ND filter wheel is adjusted and left in a fixed setting for each dataset, each comprising a set of exposure settings.  
 
 ## Spectrometer Design and Construction
 The following describes a simple approach to designing a spectrometer, and in particular the instrument that we used to test the new sensor device.  We offer a formalism in which the choice of lenses and grating emerge in a simple way from the choice of spectral range and the size and pixel density of the sensor.
@@ -819,7 +808,7 @@ The parts list for the above is:
 
 <ol>
 <li>Grating, 1200 grooves/mm, Thorlabs GT50-12, $250</li>
-<li>200μm entrance slit, DIY-Optics.com, ~$30</li>
+<li>200&mu;m entrance slit, DIY-Optics.com, ~$30</li>
 <li>Plano Convex lenses (50mm to 70mm bfl), ebay, ~$20</li>
 <li>SMA905 fitting, Amazon, Digikey, Mouser, Ebay ~$15</li>
 <li>Aluminum plate, OnlineMetals.com or Amazon</li>
@@ -896,7 +885,7 @@ G Δλ = cos(θ<sub>out</sub>) L<sub>D</sub>/L<sub>F</sub>
 <p style="margin-left:2em;margin-right:2em">
 Example:<br>
   
-We want a range of 364.8nm.  Therefore the right focusing lens will have a focal length L<sub>F</sub> = 1 x 30mm/(1200 l/mm x 364.8mm) ≈ 68mm.
+We want a range of 364.8nm.  Therefore the right focusing lens will have a focal length L<sub>F</sub> = 1 x 30mm/(1200 l/mm x 364.8nm) ≈ 68mm.
 </p>
 
 The spectral resolution is a function of the geometry, the size of aperture, and the focal length of the input (collimating) lens,
@@ -937,12 +926,48 @@ After settling on the parameters and digging through our box of lenses and grati
 <br>
 
 ***
+
+### Introduction to CCD Readout
+
+The basic function of a CCD sensor is that it records a discrete pattern of light in space (or wavelength) onto an array of photodetectors, which are then read back as a discrete series of voltages. Since this readout involves clocking the CCD shift register, the output becomes a series of voltages in time.
+
+The following is a simplified circuit model for a linear CCD.  We show an array of pixels each compromising a photodiode and capacitor connected by a switch to one element of an analog shift register. In this example each element of the shift register has two gates which are used to shuttle charge packets along the register.
+
+<p align="center">
+<img src="Images/Device_simplified_single_channel.jpg" alt="CCD Readout" width="55%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+(From an archived application note, Toshiba)
+</p>
+</p>
+
+The following shows a simplified structure for a single pixel, pink indicates N doping. It is somewhat reminiscent of an FET.  Charge accumulates in the photodiode.  Applying a positive voltage to the shift gate (SH) opens a channel and biases the shift register to "shift" charge from the photodiode into the adjacent bucket in the analog shift (readout) register.  The electrode labeled φ corresponds to one of the gates that move charge along the readout register.
+
+<p align="center">
+<img src="Images/DeviceInternals_pixel.jpg" alt="CCD Readout" width="25%">
+</p>
+
+After pulsing the shift gates (all together) and moving charge from each of the photodiodes into its bucket in the shift register, we apply a pattern of pulses to the shift register to shuttle the charges from bucket to bucket and then into the output circuit.
+
+<p align="center">
+<img src="Images/ccdclockedreadout.jpg" alt="CCD Readout" width="70%">
+</p>
+
+What make this situation different from other electrical design tasks, is the possibility of a valid signal spanning as little as one pixel.  To digitize the full range of signals that can be produced, the circuit and ADC together, have o settle to within 1 LSB within the time afforded by the sampling window of the ADC.  The sampling window is usually about 1/2 of the period of the sampling clock.  So, our circuit must be able to respond and settle on a time scale that is 2 x n-bits x ln(2) times faster than the sampling clock.  For a 16 bit digitizer runnning at 1MSPS, we need to slew full scale and settle in 50 nsec.
+
+But this is only part of the challenge.  In addition to the signal characteristics, we also have to be concerned with adequately driving the gates while avoiding effects such as push-through; that is where the strong pulses needed to drive the gates in the sensor generate transients on the power bus and ground which then disturb the ADC.
+
+A third challenge is that sampling and readout in a CCD instrument are not continuous; we have quiet periods while the photodiodes integrate light followed by active periods where we acquire the readout from the array.  Modern ADC's go into a standby mode when not active and may ring on the first samples after being awoken.
+
+Altogether there are several challenges that originate in the task of reading a CCD detector.  With that overview, lets talk about circuit design for a CCD.
+
+---
+
 ## Electrical design
 
 We now describe some of the elements of circuit design for a CCD based spectrometer (or imaging system).
 This will be something of a tutorial.  The idea is to support open science.  That includes being open about what you need to know to design something like this for yourself. We assume some basic knowledge of electronics.  The "attentive reader" will note that we make extensive use of SPICE models.  A set of these is provided in the [SPICE subdirectory](SPICE/).  These form the basis of many of the illustrations shown in this README.
 
-We start with characteristics of the TCD1304DG and then proceed through signal conditioning, interfacing to the ADC, the gate drivers, and the power architecture.  Our description of the sensor are initially at a level sufficient to develop the basic electrical design.  Later we will revisit these devices in more detail, drawing from a classic paper in the literature of the CCD detector, and develop the final touch that gets us to metrologic performance with &lt; 0.2% INL. However for that we need some context in the basics for reading and operating a CCD and interfacing to an ADC.
+We start with characteristics of the TCD1304DG and then proceed through signal conditioning, interfacing to the ADC, the gate drivers, and the power architecture.  Our description of the sensor are initially at a level sufficient to develop the basic electrical design.  Later we will revisit these devices in more detail, drawing from a classic paper in the literature of the CCD detector, and develop the final touch that gets us to metrologic performance with &lt; 0.2% INL.  First, we need some of the basics for reading and operating a CCD and interfacing to an ADC.
 
 ### TCD1304DG electrical characteristics and operation
 The TCD1304DG datasheet can be downloaded [here](https://toshiba.semicon-storage.com/us/semiconductor/product/linear-image-sensors/detail.TCD1304DG.html).
@@ -955,6 +980,7 @@ TCD1304DG "circuit diagram", from page 2 of the datasheet.
 </p>
 </p>
 
+#### Timing diagrams
 Operation of the device is shown in the following timing diagrams which can be found on pages 6 and 7,
 <p align="center">
 <img src="Images/TCD1304DG_TimingDiagrams.jpg" alt="TCD1304 internal diagram" width="90%">
@@ -964,6 +990,8 @@ TCD1304DG timing diagrams, (a) coherent shutter and exposure, (b) "electronic sh
 </p>
 
 As depicted, exposure begins and ends on the trailing end of pulses asserted on the SH pin, readout begins following assertion of SH and ICG together, and thereafter, data is clocked out at 1 pixel per four cycles of the master clock ΦM.
+
+#### Gate capacitances
 
 A table of capacitances for these pins is found on page 5. Without going into the details of how CCDs are constructed [(see here](https://www.chronix.co.jp/chronixjp/material/pdf/chronix/CCD-Image-Sensor-English.pdf)), we can infer that the large capacitance of the SH and ICG pins are consistent with these playing an important role in harvesting charge in the device. Four clock cycles per pixel readout further indicates a 4 cycle type CCD analog shift register. 
 
@@ -976,14 +1004,18 @@ TCD1304DG "gate capacitance", from page 5 of the datasheet.
 </p>
 </p>
 
-Electrical characteristics of the TCD1304 output are described on page 3 of the datasheet (excerpted here). We include the diagram from "Note 8" to indicate the origin and direction of the signal in volts.  The output is a negative going signal from fixed DC level V<sub>OS</sub> typically 2.5 volts (var 1.5V to 3.5V) to V<sub>OS</sub> -0.6V  at saturation (min -0.450V) and the output impedance is typically 500Ω (max 1kΩ).
+#### Output characteristics per the datasheet
+
+Electrical characteristics of the TCD1304 output are described on page 3 of the datasheet (excerpted here). We include the diagram from "Note 8" to indicate the origin and direction of the signal in volts.  The datasheet describes the output as a negative going signal from fixed DC level V<sub>OS</sub> to V<sub>OS</sub>-V<sub>SAT</sub>, and gives values 2.5 volts and 600mV for V<sub>OS</sub> and V<sub>SAT</sub>.  The variances are listed as quite large, 1.5V to 3.5V and min  0.450V respectively.  The output impedance is listed as 500Ω (max 1kΩ).
 <p align="center">
 <img src="Images/TCD1304_electricalcharacteristics.jpg" alt="TCD1304 output characteristics" width="80%">
 <br>
 <img src="Images/TCD1304_outputdiagram.jpg" alt="TCD1304 internal digram" width="40%">
 </p>
 
-### TCD1304DG noise
+In fact, V<sub>SAT</sub> actually runs to 1.8V and the limit is not one of saturation in the sense of saturating a detector well.  The swing 2.5V - 1.8V = 0.7V which is one diode drop above ground.  The output stage of the sensor, a floating node (a diode acting as a capacitor) and NMOS follower, simply run out of room at this point. We will show the data in a moment.
+
+#### TCD1304DG noise (actual)
 The TCD1304DG datasheet reports dark noise as 2mV (typ, max 5mv) with 10 ms exposure. The following shows our measurement of the dark noise as a function of exposure time using our 16 bit sensor board.  As expected, dark noise is linear in exposure time. But there appears to be a floor for dark noise at about 0.6mV, which it approaches for exposure times less than 20ms. 
 
 <p align="center">
@@ -996,19 +1028,59 @@ Dark noise vs exposure time in the new sensor device.
 
 Removing the chip from the board, the electrical noise is about 14uV. So it seems that the dark noise signal at 0.6mV really does originate in the sensor chip.
 
-Dark noise is known to be related to temperature with the usual Boltzmann dependence.
-Some have reported reductions in noise by a factor of 4 with modest cooling to around 4C.
+Dark noise is known to be related to temperature with the usual Boltzmann dependence.  Generally only modest changes in noise are achieved with modest cooling.
 
+#### TCD1304G output (actual)
+
+The following shows the actual output swing of the TCD1304DG.  These are mean intensities (blue) and variances (orange) for 800 frames collected at each exposure time.  The means and variancs are calculated pixel by pixel at each exposure.  The graphed quantities are the medians of the mean and variance over the array.
+
+Notice that the output swing goes to 1.8V and it closely follows the linear fit line to 1.25V.  The datasheet specifies 600mV as saturation, and is obviously not correct.  Moreover, this 1.8V output corresponds to one diode drop above ground, most likely a limit of the output circuit rather than saturation.  Further, at full scale we do not see blooming in the spectra shown at the top of the README,
+
+Also notice that the variance collapses almost as soon as the mean leaves the linear fit line.  Variance measurement requires a large headroom equal to several times noise.  In this circuit we have a full scale range of 4V.  We are likely seeing collapse as the output begins to approach it is limit at one diode drop above ground inside the TCD1304.
+
+<div align="center">
+<img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.means.jpg" width="60%">
+</div>
+
+<br>
+
+#### Effects of headroom on performance
+
+Traditionally we think of signal to ADC matching, is maximizing the number of bits we use in the ADC.   But that is not exactly the whole story.  We also have to think about headroom.  Even rail-to-rail amplifiers have some performance limits as signals approach the rails.
+
+In the following we compare behaviors with VFS at 4V and 2V.  The smaller range 2VFS just begins to impinge on performance, so the effect is small.  The next increment of course would be clipping.
+
+The following show variance versus mean at two gain settings, VFS 4V and 2V.  Notice the compression in variance when the range is reduced from 4VFS to 2VFS, even while the means seem well removed from the ceiling.
+
+<div align="center">
+<img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.globalptc.jpg" width="40%">
+<img src="Images/PTC_Gain4_0.050sec_CLK4e-07sec_N810.globalptc.jpg" width="40%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+Variance versus mean with the AFE configured for 4 V VFS (left) and 2 V VFS (right). Notice the variance compression in the 2 V VFS data, even well below the 1.8 V sensor ceiling.
+</p>
+</div>
+
+The following show global INL at two gain settings, VFS 4V and 2V.  Notice that with the lower gain setting and more headroom, the linear region continues past 1.1V sensor output while at the higher gain, lower VFS, the curve leaves the linear region at 0.9-1.0V sensor output.
+
+<div align="center">
+<img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.GLBINLall_SensorFS.jpg" width="40%">
+<img src="Images/PTC_Gain4_0.050sec_CLK4e-07sec_N810.GLBINLall_SensorFS.jpg" width="40%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+Global INL versus mean sensor output voltage with the AFE configured for 4 V VFS (left) and 2 V VFS (right). Larger headroom preserves linearity past 1.1 V, whereas 2 V VFS begins rolling off around 0.9–1.0 V.
+</p>
+</div>
 
 ### Signal conditioning
-For best performance we want to match the output of the TCD1304DG to the input range of our ADC.  For the two board configuration, this will be a 16 bit high precision ADC with a differential input and 4V reference. For the "all-in-one" board this will be the 12 bit analog input of the MCU with a range of 0 to 3.3V.  In either case we need to shift, flip and amplify the output from the sensor to match the input range of the ADC.
+The first step in our signal chain is to map the negative output of the sensor onto a positive going range.  This is a flip and shift, for example as follows.
+
+As we saw in the preceding section we have to be cognizant of gain and headroom when we configure our signal conditioning circuits.
 
 <p align="center">
 <img src="Images/ccd_output_convert.jpg" alt="TCD1304 internal digram" width="70%">
 </p>
 
 #### Single ended signal conditioning
-The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225μV/s, input noise 3.1nV/√Hz, 0.1pA/√Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with good noise performance.  We use this approach for our 12 bit systems including the "all-in-one" and analog boards.
+The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225&mu;V/s, input noise 3.1nV/√Hz, 0.1pA/√Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with reasonably good noise performance, more than sufficient for 12 bit systems such as our "all-in-one".
 
 <p align="center">
 <img src="Images/CCD_input_sketch.jpg" alt="CCD signal conditioning" width="80%">
@@ -1022,17 +1094,17 @@ We use the following approach for 16 bit precision.  Similar to the above, the f
 </p>
 
 #### A don't-do DIY circuit
-The following shows a design that appears from time to time in DIY postings.  The "inventor" typically omits the voltage-follower and instead goes straight to the inverting amplifier.  This of course makes the sensor part of the gain equation, G = R<sub>2</sub>/(R<sub>1</sub>+R<sub>sensor</sub>).  But the sensor impedance as we noted above, varies from 500Ω to 1kΩ.  If the inventor is aware of the issue, they might make R<sub>1</sub> very large to drown out the contribution from the sensor.  But to have gain, R<sub>2</sub> has to be even larger, typically 2 to 5 times R<sub>1</sub>.  Now come the problems. 
+The following shows a design that appears from time to time in DIY postings.  The "inventor" typically omits the voltage-follower and instead goes straight to the inverting amplifier.  This of course makes the sensor part of the gain equation, G = R<sub>2</sub>/(R<sub>1</sub>+R<sub>sensor</sub>).  But the sensor impedance as we noted above, varies from 500Ω to 1kΩ.  If the inventor is aware of the issue, they might (naively) decide to make R<sub>1</sub> very large to drown out the contribution from the sensor.  But if they want gain, then R<sub>2</sub> has to be even larger. Now come the problems. 
 
 <p align="center">
-<img src="Images/CCD_singleopamp_problems.jpg" alt="CCD signal conditioning" width="50%"> off.
+<img src="Images/CCD_singleopamp_problems.jpg" alt="CCD signal conditioning" width="50%">
 </p>
 
 With large values for R<sub>1</sub> and R<sub>2</sub> there is a large parallel resistance that dominates the noise density at the input, v<sub>n</sub> ≈ 0.13 √R<sub>//</sub> [units nV/√Hz] (see "Johnson noise").  This creates a trade-off between bandwidth and precision.
-And with a very large R<sub>2</sub>, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about <span>$</span>3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
+And with a very large resistance at the input, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about <span>$</span>3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
 
 #### Another don't-do circuit
-This is another circuit that shows up in the DIY ecosystem.  It is a basic transistor circuit that can be found in the first chapters of many electronics textbooks.  Intermediate level text may treat the non-linearities and other limitations of the circuit including those related to trying to use it to drive an analog input.   Here we will try to explain in a simple way why this is not a good idea for a spectrometer.
+This is another circuit that shows up in the DIY ecosystem.  It is a basic transistor circuit that can be found in the first chapters of many electronics textbooks.  Intermediate level texts may treat the non-linearities and other limitations of the circuit including those related to trying to use it to drive an analog input.   Here we will try to explain in a simple way why this is not a good idea for a spectrometer.
 
 The following shows the bare emitter follower in two flavors, on the left with a PNP transistor and on the right with an NPN.  Notice the output is taken at the emitter.
 <p align="center">
@@ -1120,7 +1192,7 @@ Therefore the sampling window has to be at least as long as n x ln(2) x Ron x C1
 
 Voltage noise of a capacitor is <i>v<sub>c</sub></i> = √(kT/C). 
 For n bits of precision, we need <i>v<sub>c</sub></i> &lt; Vfs/2<sup>n</sup>.
-The 30 pF sampling cap shown in the model produces about 11μV of noise and 1/2<sup>16</sup> = 15μV.
+The 30 pF sampling cap shown in the model produces about 11&mu;V of noise and if Vref = 4.096V, then 1 part in 2<sup>16</sup> is 62.5&mu;V
 
 When you select an ADC, make sure to look for these parameters in the table of electrical characteristics or the equivalent circuit in the datasheet.  Also don't forget to look at the graphs for SNR.  Often the SNR quoted in the beginning of the datasheet is less than the whole story.  And don't forget to look at PSRR.  And do follow the guidelines for selecting the voltage reference and for layout.
 
@@ -1307,7 +1379,7 @@ $$S(N)=R(1−R)^{N−1}(q_0​−q_\Delta​)+q_\Delta * e^{−\gamma(N−1)}$$
 Let's see if the model works. We collected data sets as above using a green LED with our 16 bit sensor board and Teensy 4 controller, and varied the number of pulses to the shift gate, each pulse is 4V and 1usec.  The following figure shows the residual carry-over versus the number of pulses to the shift gate for different values of the LED "on" time and different periods of the shift gate.  We fit each of these to our model.  We see that the curves are largely insensitive to the initial intensity and pulse period, R ranges from 0.44 to 0.54 and γ ranges from 0.082 to 0.10.  For these values, the residual charge carry-over signal should fall below dark noise within 20 pulses of the shift gate.
 
 <p align="center">
-<img src="Images/ResidualADUsVsPulsesCLK1.0usec.png" width="65%">
+<img src="Images/ResidualADUsVsPulsesCLK1.0usec.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge (ghosting) as a function of number shift pulses fit to "charge shovel" model with charge trapping.
 </p>
@@ -1486,6 +1558,8 @@ CNVST and SH idle signals maintained by the FlexPWM and state engines.
 
 
 ***
+
+
 ## Appendix A - Quick command list
 
 The following is a subset of the commands implemented in the TCD1304 firmware and in the Python user utility (indicated as CLI).  Enter the command "help" for a more complete listing and consult the source code for further information.
@@ -1603,22 +1677,22 @@ See <b>help</b> for more details.
     <tr>
       <td></td>
       <td><code>pulse pin n usecs</code></td>
-      <td>Toggle pin n for usecs and toggle back</b></td>
+      <td>Toggle pin n for usecs and toggle back</td>
     </tr>
     <tr>
       <td></td>
       <td><code>toggle pin n</code></td>
-      <td>Toggle pin n</b></td>
+      <td>Toggle pin n</td>
     </tr>
     <tr>
       <td></td>
       <td><code>read pin n</code></td>
-      <td>Read and report pin n as high or low</b></td>
+      <td>Read and report pin n as high or low</td>
     </tr>
     <tr>
       <td></td>
       <td><code>adcs n</code></td>
-      <td>Read the first n analog inputs</b></td>
+      <td>Read the first n analog inputs</td>
     </tr>
     <tr>
       <td></td>
@@ -1639,6 +1713,11 @@ See <b>help</b> for more details.
       <td></td>
       <td><code>[store] units [string(<8chr)]</code></td>
       <td>Store/report units for the coefficients</td>
+    </tr>
+    <tr>
+      <td></td>
+      <td><code>[store|set|erase] gain [val]</code></td>
+      <td>Store, report, or erase front-end gain (&gt; 0) in EEPROM and update scaling</td>
     </tr>
     <tr>
       <td></td>
@@ -1713,10 +1792,418 @@ See <b>help</b> for more details.
     <tr>
       <td></td>
       <td><code>quit|exit|ctrl-c</td>
-      <td>Quite and exit the Python TCD1304Controller program</td>
+      <td>Quit and exit the Python TCD1304Controller program</td>
     </tr>
   </tbody>
 </table>
 
 
+***
+
+## Appendix B - Firmware command list
+
+The following lists are generated by Gemini(TM) from the firmware source codes. These lists are provided with the usual caveats, that AIs can make mistakes.
+
+<h2>1. High-Level Commands (Acquisition, Timing, Triggers &amp; Readout)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Command Syntax</th>
+      <th>Parameters / Options</th>
+      <th>Behavior / Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>set clock &lt;clk_period&gt; [sub_clock]</code> / <code>set clk ...</code></td>
+      <td><code>clk_period</code> (float, sec), optional <code>sub_clock</code> (float, sec)</td>
+      <td>Updates pulse/clock timing parameters via <code>set_pulse_parameters()</code> and prints pulse parameters.</td>
+    </tr>
+    <tr>
+      <td><code>configure timing ...</code> / <code>configure read ...</code></td>
+      <td><code>clk &lt;val&gt;</code>, <code>period &lt;val&gt;</code>, <code>sh|icg|cnvst offset|duration &lt;val&gt;</code></td>
+      <td>Parses individual timing fields via <code>strTimings()</code> and prints pulse parameters.</td>
+    </tr>
+    <tr>
+      <td><code>set delay &lt;secs&gt;</code></td>
+      <td><code>secs</code> (float)</td>
+      <td>Sets <code>pit_delay_secs</code> and prints pulse parameters.</td>
+    </tr>
+    <tr>
+      <td><code>read offset</code></td>
+      <td>None</td>
+      <td>Measures and reports electronic ADC offset via <code>read_adc_offset()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>read &lt;exposure&gt; [nostart]</code></td>
+      <td><code>exposure</code> (float, sec), optional <code>nostart</code></td>
+      <td>Configures/starts a single-frame read via <code>tcd1304device.read(...)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>read &lt;nframes&gt; &lt;exposure&gt; [nostart]</code></td>
+      <td><code>nframes</code> (uint), <code>exposure</code> (float, sec), optional <code>nostart</code></td>
+      <td>Configures/starts a multi-frame timed single-pulse read via <code>tcd1304device.read(...)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>read &lt;nframes&gt; &lt;exposure&gt; &lt;interval&gt; [nostart]</code> / <code>read frames ...</code></td>
+      <td><code>nframes</code> (uint), <code>exposure</code> (float, sec), <code>interval</code> (float, sec), optional <code>nostart</code></td>
+      <td>Configures/starts a fast pulse-loop frame sequence via <code>tcd1304device.read(...)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>start read</code></td>
+      <td>None</td>
+      <td>Starts a previously configured read via <code>tcd1304device.start_read()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>trigger &lt;nframes&gt; &lt;exposure&gt; [&lt;interval&gt;] [nostart]</code> / <code>trigger read ...</code></td>
+      <td>Optional <code>ntriggers</code> (uint), <code>nframes</code> (uint), <code>exposure</code> (float, sec), optional <code>interval</code> (float, sec), optional <code>nostart</code></td>
+      <td>Configures/starts a triggered frame or frameset acquisition via <code>tcd1304device.triggered_read(...)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>start trigger</code></td>
+      <td>None</td>
+      <td>Sends header and arms trigger interrupts via <code>start_triggers()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>stop trigger</code></td>
+      <td>None</td>
+      <td>Disables trigger interrupts via <code>stop_triggers()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>configure trigger [args...]</code></td>
+      <td><code>pin &lt;n|sync|busy|trigger&gt;</code>, <code>pullup|pulldown|nopull|input</code>, <code>rising|falling|change</code></td>
+      <td>Stops active triggers, applies trigger pin/edge/pull settings via <code>strTrigger()</code>, and prints trigger setup.</td>
+    </tr>
+    <tr>
+      <td><code>wait [read|triggered read|trigger|pit|timer|pulse|flexpwm] [timeout [timestep]] [interruptible|not interruptible] [verbose|not verbose]</code></td>
+      <td>Optional mode, <code>timeout</code> (float), <code>timestep</code> (float), flags</td>
+      <td>Waits on the selected acquisition/timer/PWM state (defaults to <code>wait_trigger</code> then <code>wait_read</code> when no mode is given).</td>
+    </tr>
+    <tr>
+      <td><code>set frame counts &lt;nframes&gt; [nframesets]</code> / <code>set frameset counts &lt;nframesets&gt;</code></td>
+      <td><code>uint</code> counts</td>
+      <td>Sets <code>frame_counts</code> and/or <code>frameset_counts</code> on <code>tcd1304device</code>.</td>
+    </tr>
+    <tr>
+      <td><code>set sync on|off</code> / <code>set sync enable|not enable</code></td>
+      <td>Boolean enable</td>
+      <td>Enables or disables <code>tcd1304device.sync_enabled</code>.</td>
+    </tr>
+    <tr>
+      <td><code>print counters</code> / <code>print setup</code></td>
+      <td>None</td>
+      <td>Prints pulse/frame counters or current device timing/parameter setup.</td>
+    </tr>
+    <tr>
+      <td><code>stop</code> / <code>stop all</code></td>
+      <td>None</td>
+      <td>Stops active device operations via <code>tcd1304device.stop_all()</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Mid-Level Commands (Pulse, Pulse Loop, PIT Timer, Clock &amp; Submodule Setup)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Command Syntax</th>
+      <th>Parameters / Options</th>
+      <th>Behavior / Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>setup pulse [&lt;clk&gt; &lt;sh_w&gt; &lt;sh_off&gt; &lt;icg_w&gt; &lt;icg_off&gt;] [nframes [nframesets]]</code> / <code>setup tcd1304 pulse ...</code></td>
+      <td>Timing floats (sec, or <code>clk &gt;= 0.8E6</code> treated as Hz), optional <code>nframes</code> &amp; <code>nframesets</code> (<code>uint</code>)</td>
+      <td>Configures single-pulse FlexPWM mode via <code>tcd1304device.setup_pulse(...)</code> (defaults to configured timings).</td>
+    </tr>
+    <tr>
+      <td><code>start pulse</code> / <code>stop pulse</code></td>
+      <td>None</td>
+      <td>Launches a single pulse via <code>pulse_start()</code> or stops FlexPWM via <code>flexpwm_stop()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>configure clearing pulses [n [period]]</code></td>
+      <td><code>n</code> (<code>uint</code>), optional <code>period</code> (float, sec)</td>
+      <td>Sets <code>sh_clearing_counts</code> and <code>sh_clearing_period_secs</code> for pre-exposure SH charge clearing.</td>
+    </tr>
+    <tr>
+      <td><code>setup pulse loop [&lt;exp&gt; &lt;interval&gt; &lt;nframes&gt;] [&lt;clk&gt; &lt;sh_w&gt; &lt;sh_off&gt; &lt;icg_w&gt; &lt;icg_off&gt; &lt;period&gt;] [nframesets]</code> / <code>setup pulse_loop ...</code> / <code>setup tcd1304 pulse loop ...</code></td>
+      <td>Exposure, interval, <code>nframes</code>, timing floats, optional <code>nframesets</code></td>
+      <td>Configures continuous/looped pulse mode via <code>tcd1304device.setup_pulse_loop(...)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>start pulse loop</code> / <code>arm pulse loop</code> / <code>stop pulse loop</code></td>
+      <td>None</td>
+      <td>Starts (<code>pulse_loop_start()</code>), arms (<code>pulse_loop_arm()</code>), or stops (<code>pulse_loop_stop()</code>) the pulse loop.</td>
+    </tr>
+    <tr>
+      <td><code>setup timer &lt;exposure&gt; [nframes [offset]]</code> / <code>setup pit ...</code></td>
+      <td><code>exposure</code> (float, sec), optional <code>nframes</code> (<code>uint</code>), optional <code>offset</code> (float, sec)</td>
+      <td>Configures the Periodic Interrupt Timer (PIT) via <code>tcd1304device.setup_pit(...)</code> (requires prior <code>setup pulse</code>).</td>
+    </tr>
+    <tr>
+      <td><code>begin timer</code> / <code>start timer</code> / <code>stop timer</code> (and <code>... pit</code> equivalents)</td>
+      <td>None</td>
+      <td>Calls <code>begin_pit()</code>, <code>pit_start()</code>, or <code>stop_pit()</code> on <code>tcd1304device</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setup trigger [ncounts]</code></td>
+      <td>Optional <code>ncounts</code> (<code>uint</code>)</td>
+      <td>Configures external trigger count/state via <code>tcd1304device.setup_triggers(ncounts)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setup clock &lt;period&gt; [n]</code></td>
+      <td><code>period</code> (float, sec), optional <code>n</code> (<code>uint</code>)</td>
+      <td>Configures the software <code>IntervalTimer</code> clock via <code>clock_setup(secs, ntemp)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>start clock</code> / <code>stop clock</code></td>
+      <td>None</td>
+      <td>Sends header and starts <code>clock_start()</code>, or calls <code>clock_stop()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>setup submodule &lt;name&gt; [args/actions...]</code> / <code>setup tcd1304 submodule ...</code></td>
+      <td><code>name</code>: <code>sh|clk|icg|cnvst|timer</code>; <code>prescale &lt;0..7&gt;</code>, <code>period &lt;u32&gt;</code>, <code>onA|offA|onB|offB &lt;u16&gt;</code>, <code>[no]invertA|B</code>, <code>master|slave|sync|ctrl2 &lt;u16&gt;</code>, <code>print|list</code>, <code>check</code>, <code>load</code>, <code>cldok|ldok|stop|run &lt;mask&gt;</code>, <code>force &lt;0..3&gt;</code></td>
+      <td>Edits, checks, loads, or runs individual <code>SubModule</code> struct fields and registers via <code>strSubModule()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>close</code></td>
+      <td>None</td>
+      <td>Releases FlexPWM pins back to digital I/O via <code>tcd1304device.close()</code>.</td>	
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Low-Level FlexPWM Commands (<code>flexpwm ...</code>)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Command Syntax</th>
+      <th>Target</th>
+      <th>Behavior / Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>flexpwm dump</code></td>
+      <td>All FlexPWM</td>
+      <td>Prints header and calls <code>tcd1304device.register_dump()</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm stop</code></td>
+      <td>All FlexPWM</td>
+      <td>Calls <code>tcd1304device.stop_all()</code>. <em>(Note: top-level <code>stop</code> in <code>loop()</code> matches first if the input line starts with <code>stop</code>.)</em></td>
+    </tr>
+    <tr>
+      <td><code>flexpwm close</code></td>
+      <td>All FlexPWM</td>
+      <td>Calls <code>tcd1304device.close()</code>, releasing pins back to digital I/O.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod|mask&gt; clear load ok</code></td>
+      <td>Submodule (<code>0</code>&ndash;<code>3</code>) or hex mask (<code>0x1</code>&ndash;<code>0xF</code>)</td>
+      <td>Clears <code>LDOK</code> via <code>clear_ldok(mask)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod|mask&gt; set load ok</code></td>
+      <td>Submodule (<code>0</code>&ndash;<code>3</code>) or hex mask (<code>0x1</code>&ndash;<code>0xF</code>)</td>
+      <td>Sets <code>LDOK</code> via <code>set_ldok(mask)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod|mask&gt; clear run</code></td>
+      <td>Submodule (<code>0</code>&ndash;<code>3</code>) or hex mask (<code>0x1</code>&ndash;<code>0xF</code>)</td>
+      <td>Stops counter(s) via <code>clear_run(mask)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod|mask&gt; set run</code></td>
+      <td>Submodule (<code>0</code>&ndash;<code>3</code>) or hex mask (<code>0x1</code>&ndash;<code>0xF</code>)</td>
+      <td>Starts counter(s) via <code>set_run(mask)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set clock master</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>)</td>
+      <td>Sets clock source to independent master via <code>set_clock_master(submod)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set clock slave</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>)</td>
+      <td>Syncs and starts with submodule 0 via <code>set_clock_slave(submod)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set clock sync</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>)</td>
+      <td>Syncs with submodule 0 and starts independently via <code>set_clock_sync(submod)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; force</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>)</td>
+      <td>Forces counter reload to <code>INIT</code> via <code>force(submod)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set init &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets submodule <code>INIT</code> register via <code>set_init(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val0 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL0</code> via <code>set_val0(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val1 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL1</code> via <code>set_val1(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val2 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL2</code> via <code>set_val2(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val3 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL3</code> via <code>set_val3(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val4 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL4</code> via <code>set_val4(submod, val)</code>.</td>
+    </tr>
+    <tr>
+      <td><code>flexpwm &lt;submod&gt; set val5 &lt;val&gt;</code></td>
+      <td>Single submodule (<code>0</code>&ndash;<code>3</code>), <code>uint16</code></td>
+      <td>Sets comparator <code>VAL5</code> via <code>set_val5(submod, val)</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+
+<h2>4. EEPROM Metadata, Data Transfer, I/O, Diagnostics &amp; System Commands</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Command Syntax</th>
+      <th>Parameters / Options</th>
+      <th>Behavior / Effect</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>store coefficients &lt;a0&gt; &lt;a1&gt; &lt;a2&gt; &lt;a3&gt;</code> / <code>set coefficients ...</code></td>
+      <td>4 floats (pixel-to-wavelength coefficients)</td>
+      <td>Writes coefficients to EEPROM and prints current coefficients.</td>
+    </tr>
+    <tr>
+      <td><code>coefficients</code> / <code>erase coefficients</code></td>
+      <td>None</td>
+      <td>Prints stored EEPROM coefficients or erases them.</td>
+    </tr>
+    <tr>
+      <td><code>store identifier &lt;string&gt;</code> / <code>set identifier &lt;string&gt;</code></td>
+      <td>Text string (up to 63 bytes)</td>
+      <td>Writes device identifier to EEPROM and prints it.</td>
+    </tr>
+    <tr>
+      <td><code>identifier</code> / <code>erase identifier</code></td>
+      <td>None</td>
+      <td>Prints stored EEPROM identifier or erases it.</td>
+    </tr>
+    <tr>
+      <td><code>store units &lt;string&gt;</code> / <code>set units &lt;string&gt;</code></td>
+      <td>Text string (up to 7 chars / 8-byte field)</td>
+      <td>Writes units string (e.g., <code>nm</code>, <code>um</code>, <code>mm</code>) to EEPROM and prints it.</td>
+    </tr>
+    <tr>
+      <td><code>units</code> / <code>erase units</code></td>
+      <td>None</td>
+      <td>Prints stored EEPROM units or erases them.</td>
+    </tr>
+    <tr>
+      <td><code>store gain &lt;val&gt;</code> / <code>set gain &lt;val&gt;</code></td>
+      <td><code>val</code> (float, <code>&gt; 0</code>)</td>
+      <td>Validates gain, writes to EEPROM, updates <code>gain</code>/<code>vfs</code>/<code>vperbit</code>, and prints gain summary.</td>
+    </tr>
+    <tr>
+      <td><code>gain</code> / <code>erase gain</code></td>
+      <td>None</td>
+      <td>Prints current gain/<code>vfs</code>/<code>vperbit</code>/<code>bits</code>, or erases EEPROM gain and resets to <code>TCD1304_DEFAULT_GAIN</code>.</td>
+    </tr>
+    <tr>
+      <td><code>set ascii</code> / <code>set formatted</code> / <code>set binary</code> / <code>format</code></td>
+      <td>None</td>
+      <td>Sets or reports readout data format (<code>BINARY</code> or <code>ASCII</code>).</td>
+    </tr>
+    <tr>
+      <td><code>set async</code> / <code>set synch</code></td>
+      <td>None</td>
+      <td>Toggles asynchronous vs. synchronous data transfer mode (<code>data_async</code>).</td>
+    </tr>
+    <tr>
+      <td><code>enable crc</code> / <code>disable crc</code> / <code>enable sum</code> / <code>disable sum</code></td>
+      <td>None</td>
+      <td>Enables or disables automatic 8-bit CRC or 32-bit sum prefixing on data sends.</td>
+    </tr>
+    <tr>
+      <td><code>send</code> / <code>send test</code> / <code>crc</code> / <code>send crc</code> / <code>sum</code> / <code>send sum</code></td>
+      <td>None</td>
+      <td>Sends current buffer, test ramp data, 8-bit CRC, or 32-bit sum over serial.</td>
+    </tr>
+    <tr>
+      <td><code>adcs [navgs]</code> / <code>read analog inputs [navgs]</code></td>
+      <td>Optional <code>navgs</code> (<code>uint</code>, default <code>1</code>)</td>
+      <td>Reads and averages analog channels via <code>sendADCs()</code> and prints <code>ADCDATA</code>.</td>
+    </tr>
+    <tr>
+      <td><code>set adcs &lt;navgs&gt;</code> / <code>set adcs off</code></td>
+      <td><code>navgs</code> (<code>uint</code>) or <code>off</code></td>
+      <td>Sets per-frame ADC averaging count or disables automatic ADC reporting.</td>
+    </tr>
+    <tr>
+      <td><code>temperature</code> / <code>set temperature on|off</code></td>
+      <td><code>on</code> or <code>off</code> (for <code>set temperature</code>)</td>
+      <td>Reports MCU temperature via <code>tempmonGetTemp()</code> or enables/disables periodic temperature mode.</td>
+    </tr>
+    <tr>
+      <td><code>read &lt;pin&gt;</code> / <code>set &lt;pin&gt; ...</code> / <code>pulse &lt;pin&gt; [usecs]</code> / <code>toggle &lt;pin&gt;</code></td>
+      <td><code>&lt;pin&gt;</code>: <code>sync|busy|trigger|&lt;n&gt;</code>; <code>hi|lo|out|in|pullup|pulldown|nopull</code>; optional <code>usecs</code></td>
+      <td>Reads digital pin state, sets pin mode/level, pulses pin, or toggles pin.</td>
+    </tr>
+    <tr>
+      <td><code>toggle busy</code> / <code>clear busy</code> / <code>toggle sync</code> / <code>clear sync</code></td>
+      <td>None</td>
+      <td>Toggles or clears <code>busy</code> or <code>sync</code> pin state with device bookkeeping.</td>
+    </tr>
+    <tr>
+      <td><code>set sync off|exposure|shutter|start|holdoff [usecs]</code> / <code>clear sync</code></td>
+      <td>Optional <code>usecs</code> (<code>uint</code> for <code>holdoff</code>)</td>
+      <td>Legacy/stubbed sync mode handlers (several print <code>not implemented yet</code>).</td>
+    </tr>
+    <tr>
+      <td><code>attach ocpin</code> / <code>deattach ocpin</code> / <code>ocpin</code></td>
+      <td>None (when <code>CONTROLLER_OCPIN</code> is defined)</td>
+      <td>Attaches/detaches overcurrent change interrupt or reads current <code>CONTROLLER_OCPIN</code> state.</td>
+    </tr>
+    <tr>
+      <td><code>version</code> / <code>configuration</code> / <code>pins</code> / <code>help [topic]</code></td>
+      <td>Optional help topic key</td>
+      <td>Prints firmware version/copyright, sensor/ADC constants, pin assignments, or CLI help text.</td>
+    </tr>
+    <tr>
+      <td><code>set diagnostics</code> / <code>clear diagnostics</code></td>
+      <td>None</td>
+      <td>Enables or disables the <code>diagnostics</code> boolean flag.</td>
+    </tr>
+    <tr>
+      <td><code>wait [...]</code></td>
+      <td>Optional mode, <code>timeout</code>, <code>timestep</code>, flags</td>
+      <td>Waits for <code>read</code>, <code>triggered read</code>, <code>trigger</code>, <code>pit</code>/<code>timer</code>, <code>pulse</code>, or <code>flexpwm</code> completion.</td>
+    </tr>
+    <tr>
+      <td><code>stop</code> / <code>stop all</code> / <code>reboot</code></td>
+      <td>None</td>
+      <td>Calls <code>tcd1304device.stop_all()</code> or reboots the Teensy via <code>_reboot_Teensyduino_()</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
