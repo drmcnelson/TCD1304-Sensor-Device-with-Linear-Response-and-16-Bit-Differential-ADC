@@ -15,13 +15,15 @@ By [Dr M. C. Nelson](https://github.com/drmcnelson/TCD1304-Sensor-Device-with-Li
 
 ## Introduction
 
-This repository provides a well characterized, radiometric linear CCD detector system for scientific grade spectroscopy and imaging, implemented as open source hardware, firmware and software including a python class library and command line interface with scripting and real-time graphics.  The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40$e^-$, and deterministic residual charge clearance to below noise (effectively 0 lag). Supporting data are provided here along with a complete set of fab files, source codes, detailed instructions and description of design principles and methodology.
+This repository provides a well characterized, radiometric linear CCD detector system for scientific spectroscopy and imaging, in open source hardware, firmware and software. The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40e<sup>-</sup>, and deterministic residual charge clearance to below noise (effectively 0 lag).
+Supporting data are provided here along with a complete set of fab files, source codes, detailed instructions and description of design principles and methodology.
 
-**This update** improves and expands the performance metrics of the TCD1304 sensor system and our measurement methodology relative to the original release. Our new results include (a) that the native output swing of the detector goes from its DC level of 2.5V down ~1.8V with roll-off to about one diode above ground - with linearity over the larger part of this range and without blooming. (b) gain of $~50e^-/mV$ essentially independent of clock speed to 2.5MHz, and (c) dark noise 40-42$e^-$ which tracks clock period.
+**This update** expands the metrics of the TCD1304 sensor system and measurement methodology relative to the original version. Some of the important results are (a) that the native output swing of the detector is about 1.8V - from its DC level of 2.5V down to one diode drop above ground - with high linearity holding over the larger part of this range and without blooming. (b) stable conversion gain of ~50e<sup>-</sup>/mV with master clock periods from 0.4 to 1&mu;s and (c) dark noise 40-42e<sup>-</sup>, (one extra e<sup>-</sup> per &mu;s increase in the pixel clock period). 
 
-**Background:** This offering follows from an effort to delineate and address well known and less well known behaviors of linear CCD detectors and spectrometers, produce a definitive design that addresses all of these issues, and post it so that it will be publicly available.  In this work, we specifically address certain aspects of the device physics as we develop our electrical design, firmware and software.
+**Background:** This offering follows from an effort to delineate and address well known and less well known behaviors of linear CCD detectors and spectrometers, produce a definitive design that addresses all of these issues, and make it publicly available as a GitHub repository.  Our initial design - in achieving some degree of electrical transparency - allowed us to study the sensor from a device physics point of view, which then further informed our electrical design and operation of the device. The present update is the "roll-up" with improvements in operating range and performance metrics.
 
-**Open science:** In offering this work on GitHub, we are hopefully contributing to open science and enabling access to affordable high-end instruments.  Developing and posting serious yet affordable designs hopefully also serves as rebuttal to certain practices and standards of some vendors in the extractive market in scientific instruments.  As a community we can and should do better.  We hope that our postings will help "democratize" science.  We have several more in the works.
+**Open Science:** In offering this work on GitHub, we are hopefully contributing to Open Science and enabling access to affordable high-end instruments. An important part of this posting is the inclusion of verifiable metrics and supporting data. Users should insist on seeing real metrics whether buying commercially or adapting designs found online.
+Developing and posting serious yet affordable designs with verifiable metrics and data, and insisting on seeing them, also serves as rebuttal to the offerings and practices of some vendors in the extractive market in scientific instruments. We have several more in the works.
 
 **This README** covers five areas (after this introduction): (1) Performance metrics including linearity, methodology and comparisons to a commercial option and to a back thinned sensor. (2) Repository contents, a high level description of the hardware and software and how to source and work with the hardware, firmware, and Python client software tools. (3) Spectrometer optics and construction of the instrument used for testing. (4) The electrical, firmware and software design, and issues that need to be understood and addressed in designing for a scientific application using a CCD sensor. (5) A more in-depth discussion of CCD operation, residual charge transfer, ADC internals and CCD-ADC interactions, and our techniques for residual charge clearance and virtual buffering.  A user command reference is provided in the appendix.
 
@@ -508,7 +510,7 @@ This is a two board system, sensor and controller.  This provides better noise p
 
 #### Sensor board files
 
-In this repository you will find the FAB files for the sensor board in the subdirectory of this repository [TCD1304_SPI_Rev2EB](Electrical_Designs/TCD1304_SPI_Rev0.2b) (gerbers, drill files, parts list, etc).  We do sometimes assemble this ourselves.  More often we have it assembled by a PCBA service such Aivon (formerly ALLPCB) or PCBWAY.
+In this repository you will find the FAB files for the sensor board in the subdirectory of this repository [TCD1304_SPI_Rev0.2b](Electrical_Designs/TCD1304_SPI_Rev0.2b) (gerbers, drill files, parts list, etc).  We do sometimes assemble this ourselves.  More often we have it assembled by a PCBA service such Aivon (formerly ALLPCB) or PCBWAY.
 
 #### Controller files
 
@@ -578,7 +580,7 @@ The fab files and code provided in this repo, and in the controller repo, plus s
 ## Getting it all up and running
 
 The complete system comprises a sensor board, controller board, host computer and firmware and software.
-- The **sensor board fab files** are in the [TCD1304 hardware sub-directory](Electrical_Designs/TCD1304_SPI_Rev0.2b).
+- The **sensor board fab files** are in the [TCD1304 hardware sub-directory](#tcd1304_spi_rev2eb).
 - The **controller fab files** can be downloaded from our [repository for the controller](https://github.com/drmcnelson/instrumentation-controller-t4.0-rev3).
 - The **firmware files** are in this repository in [the firmware sub-directory](#firmware).
 - The **host client software files** are in this repository in [the Python sub-directory](#python).
