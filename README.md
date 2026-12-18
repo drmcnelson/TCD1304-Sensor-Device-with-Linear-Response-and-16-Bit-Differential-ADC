@@ -305,7 +305,7 @@ In both the pixel and median methods, read noise increases with clock period whi
       <p align="center" style="margin-left:5em;margin-right:5em">Median gain and noise versus clock period.  Noise increases with clock period.</p>
 </div>
 
-### Residual Charge transfer
+### Residual charge clearance
 
 The following figures show spectra for an LED followed immediately by a same length exposure with the LED turned off; first with two intensities levels of the LED and two assertions of the shift gate prior to the off exposure, and then after repeated assertions to aggressively clear the residual charge to dark noise.  The spacing in time, drive current and voltage of the clearing pulses follow a quantitative model which we describe in the section [Residual Charge Effects and Mitigation](#residual-charge-effects-and-mitigation).
 
@@ -315,6 +315,20 @@ The following figures show spectra for an LED followed immediately by a same len
       <p align="center" style="margin-left:5em;margin-right:5em">LED on (blue) and residual charge spectra (orange), 2, 2, and 20 clearing pulses.  Trapped charges are cleared by idling the shift gate at 10usec intervals.</p>
 </div>
 
+### Spectral response
+
+Quantum efficiency for a silicon CCD generally cuts off at ~340 nm due to the glass window and rolls off from above ~600–700 nm to 1100nm as the optical penetration depth $\delta = 1/\alpha$ increases approaching the silicon absorption edge at 1107nm ($\mathrm{QE}(\lambda) \propto 1 - \exp[-\alpha(\lambda) t_{\mathrm{eff}}]$.
+
+Below are (a) the relative spectral response from the TCD1304DG datasheet, (b) representative quantum efficiency curves for backside-illuminated silicon CCDs from Janesick (1987, Fig. 14), and (c) transmittance of an uncoated 0.5 mm borosilicate window (refractiveindex.net). The datasheet curve stops at 400 nm, though usable response extends into the near-UV toward the window cutoff; third-party modifications (window removal or scintillator/lumogen coatings) have been used to reach below 200 nm.
+
+<div align="center">
+      <img src="Images/Response_a_ToshibaDatasheet.jpg" width="40%"><br>
+      <img src="Images/Response_b_Janesick1987-fig14.jpg" width="40%"><br>
+      <img src="Images/Response_c_borosilicate_0p5mm_transmittance.jpg" width="40%"><br>
+      <p align="center" style="margin-left:5em;margin-right:5em">(a) Relative response from the TCD1304 datasheet. (b) QE of three backside-illuminated CCD surface structures (Janesick, Fig. 14). (c) External transmittance of a 0.5 mm borosilicate glass window.</p>
+</div>
+
+<br>
 
 --- 
 
