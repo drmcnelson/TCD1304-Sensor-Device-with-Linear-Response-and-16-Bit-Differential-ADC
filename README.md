@@ -235,7 +235,7 @@ The second figure shows variance graphed against means. Gain is obtained from th
 
 #### Gain and read noise uniformity
 
-The following show pixel gain and noise uniformity over the detector array as histograms, obtained by application of the above method pixel by pixel. We see tight, nearly symmetrical distributions with gain 48±3 e<sup>-</sup>/mV and read noise 39±3 e<sup>-</sup>.
+The following show pixel gain and noise uniformity over the detector array as histograms, obtained by application of the above method pixel by pixel. We see tight, nearly symmetrical distributions with gain 48±3 e<sup>-</sup>/mV and read noise 39±3 e<sup>-</sup>.  (Note that the text reports the median of the read noise distribution.)
 
 <div align="center">
       <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.gain_hist.jpg" width="50%"><br>
@@ -368,7 +368,7 @@ Keeping in mind the flicker associated with a CFL, here we graph linear residual
 
 #### Comparison to a back thinned sensor
 
-The following table compares performance metrics and other aspects of the new radiometric linear CCD system to a backed thinned "scientific" sensor.  The sensors differ in cost by a factor 50 to 100. The principle advantage of the back thinned sensor is the larger full well capacity. In other metrics our implementation of the TCD1304DG is at least comparable, except for linearity where we enjoy a ten fold advantage.  For most use cases, the TCD1304DG as implemented here may be a far better return on investment.
+The following table compares performance metrics and other aspects of the new radiometric linear CCD system to a back thinned "scientific" sensor.  The sensors differ in cost by a factor 50 to 100. The principle advantage of the back thinned sensor is the larger full well capacity. In other metrics our implementation of the TCD1304DG is at least comparable, except for linearity where we enjoy a ten fold advantage.  For most use cases, the TCD1304DG as implemented here may be a far better return on investment.
 
 <table>
   <thead>
@@ -382,7 +382,7 @@ The following table compares performance metrics and other aspects of the new ra
   <tbody>
     <tr>
       <td><strong>Pixel Size, Number</strong></td>
-      <td>7 x 200&mu;m, 3694 pixels</td>
+      <td>7 x 200&mu;m, 3648 pixels</td>
       <td>14 x 500&mu;m, 2048 </td>
       <td>Better spatial resolution in the TCD1304</td>
     </tr>
@@ -406,7 +406,7 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Core Linearity (INL)</strong></td>
-      <td>&lt; 0.025%, to 1.1 V<br> &lt; 0.20% to 1.3 V</td>
+      <td>&lt; 0.05%, to 1.1 V<br> &lt; 0.20% to 1.3 V</td>
       <td>±3% (typical)</td>
       <td>Ten times better INL in our implementation</td>
     </tr>
@@ -435,7 +435,7 @@ The following table compares performance metrics and other aspects of the new ra
       <td>Modest cooling, modest noise improvement.</td>
     </tr>
     <tr>
-      <td>Chip Support</strong></td>
+      <td><strong>Chip Support</strong></td>
       <td>1 or 2 voltages  4-7 V<br>2 gates+clk</td>
       <td>Multi-rail, -10V to 15V<br>7 gates+clk,</td>
       <td>TCD1304 has less complexity but with direct shift gate acces </td>
@@ -464,7 +464,7 @@ The following table compares performance metrics and other aspects of the new ra
 
 <br>
 
-## <font color="gold"> Open Instruments for Open Science</font>
+## <font color="#3b6998"> Open Instruments for Open Science</font>
 The contents of this repo are part of our effort in ***Open Instrumentation for Open Science***.  
 
 We believe that access to doing great science should not be limited to those privileged in funding and affiliation nor held ransom to the extractive and exploitative market in scientific instruments.  Moreover, researchers may feel better served by instruments developed by other scientists who actually use them and have decades of experience designing professional instrumentation at national laboratories and as university faculty.
@@ -475,7 +475,7 @@ One very important way that you can help under-resourced scientists is by clicki
 
 If you would like to sponsor or receive boards, please contact me.
 
-## <font color="darkgrey"> *Permissions, no warranty or guarantee, etc.*</font>
+## <font color="#5a6b7c"> *Permissions, no warranty or guarantee, etc.*</font>
 Permission is hereby granted for you to build and use these boards and codes in your lab and for your personal use.
 Please cite appropriately if you use these in your published work.
 
@@ -534,10 +534,10 @@ The controller is a critical part of the design because of its ability to change
 
 #### Cost and assembly
 
-Component costs are currently <span>$</span>110 for the sensor board and <span>$</span>90 for the controller, or <span>$</span>200 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
+Component costs are currently <span>$</span>110 for the sensor board and <span>$</span>90 for the controller, or <span>$</span>230 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
 
 We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to <span>$</span>290.
-With tariffs our cost per set is now <span>$</span>395 to <span>$</span>422 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
+With tariffs our cost per set is now <span>$</span>395 to <span>$</span>475 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
 
 ### Comments on software files and bring up
 
@@ -594,10 +594,10 @@ The fab files and code provided in this repo, and in the controller repo, plus s
 ## Getting it all up and running
 
 The complete system comprises a sensor board, controller board, host computer and firmware and software.
-- The **sensor board fab files** are in the [TCD1304 hardware sub-directory](#tcd1304_spi_rev2eb).
+- The **sensor board fab files** are in the [TCD1304 hardware sub-directory](Electrical_Designs/TCD1304_SPI_Rev0.2b).
 - The **controller fab files** can be downloaded from our [repository for the controller](https://github.com/drmcnelson/instrumentation-controller-t4.0-rev3).
 - The **firmware files** are in this repository in [the firmware sub-directory](#firmware).
-- The **host client software files** are in this repository in [the Python sub-directory](#python).
+- The **host client software files** are in this repository in [the Python sub-directory](Python).
 
 The above, plus some cabling and a host computer, should be all you need to build and operate the detector system.  If you get stuck, contact me.
 
@@ -634,7 +634,7 @@ The Python code, running in the host, represents the sensor device and its contr
 
 Thus we have two levels of buffering, one in the controller and one in the host software, and commands and data are serialized on both ends of the interconnection between the host and controller.
 
-The sensor board internals include the TCD1304DG sensor, gate drivers, analog signal conditioning and ADC.  The external interface comprises the three gate inputs, an the conversion command input to the ADC and the SPI interface to retrieve the data.
+The sensor board internals include the TCD1304DG sensor, gate drivers, analog signal conditioning and ADC.  The external interface comprises the three gate inputs, and the conversion command input to the ADC and the SPI interface to retrieve the data.
 
 <p align="center">
 <img src="Images/High-Level-SensorBoard.jpg" width="25%">
@@ -668,8 +668,8 @@ The firmware codes are found in the repo in [the Firmware subdirectory](#firmwar
     
       TCD1304Device2c.h  -  A header-only C++ library for the TCD1304 and Teensy4.x (iMXRT106x)
       
-      parselib.cpp      - A string parsing library for the CLI
-      parselib.h
+      parselib2.cpp      - A string parsing library for the CLI
+      parselib2.h
 
       Doxyfile          - Doxygen configuration file
       
@@ -678,7 +678,7 @@ The Arduino IDE requires that the "ino" file and directory have the same name.
 
 #### Hardware gain setting
 
-As of this update, the default amplifier gain setting for the sensor board is gain = 1 on each side of the differential amplifier (gain = x2 overall).  As shown in the graphical metrics data, the output swing of the TCD1304 is to 1.8V.  And, rather than saturation, that voltage seems to be a circuit limit in the output the sensor chip.  (The original release of the hardware was configured per the TCD1304 datasheet which says the chip saturates at 600mV, this is  corrected in this release.)
+As of this update, the default amplifier gain setting for the sensor board is gain = 1 on each side of the differential amplifier (differential gain = x2).  As shown in the graphical metrics data, the output swing of the TCD1304 is to 1.8V.  And, rather than saturation, that voltage seems to be a circuit limit in the output the sensor chip.  (The original release of the hardware was configured per the TCD1304 datasheet which says the chip saturates at 600mV, this is  corrected in this release.)
 
 Gain is configured in the second stage amplifier IC5, the THS4521. This is a fully differential amplifier, or FDA. The gains are equal to R12/R10 and R13/R9.  
   
@@ -733,7 +733,7 @@ Here is a list of the files provided in the Python directory
         
     Graph*.sh              - Analyses and graphics using DataReader.py
     
-    Calibration2           - example wavelength calibration
+    
 
 <br>
 
@@ -755,7 +755,7 @@ The controller should open a graphics window.  The desktop will look something l
 <img src="Images/Screenshot_from_2026-01-04_17-29-11.jpg" width="60%">
 </p>
 
-Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides high level commands such as wait, loop, save to disk, batch and shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing of the help output can be found in the repo [here](Python/TCD1304.help).  A summary of some of the most often used commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
+Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides high level commands such as wait, loop, save to disk, batch and shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing the software and firmware commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
 
 #### Firmware command line interpretor
 **The firmware** provides commands at three levels.  The high level commands include the following to collect clocked or triggered data.
@@ -863,7 +863,7 @@ For a CCD detector, we have a fixed number of pixels N<sub>pixels</sub> with whi
 δλ/Δλ > 5/N<sub>pixels</sub>
 </p>
 
-For the TCD1304 we have 3648 active pixels in approximately 30nm of length. Therefore we want Δλ/δλ &lt; 729.
+For the TCD1304 we have 3648 active pixels in approximately 30mm of length. Therefore we want Δλ/δλ &lt; 729.
 
 <p style="margin-left:2em;margin-right:2em">
 
@@ -968,7 +968,7 @@ After pulsing the shift gates (all together) and moving charge from each of the 
 <img src="Images/ccdclockedreadout.jpg" alt="CCD Readout" width="70%">
 </p>
 
-What make this situation different from other electrical design tasks, is the possibility of a valid signal spanning as little as one pixel.  To digitize the full range of signals that can be produced, the circuit and ADC together, have o settle to within 1 LSB within the time afforded by the sampling window of the ADC.  The sampling window is usually about 1/2 of the period of the sampling clock.  So, our circuit must be able to respond and settle on a time scale that is 2 x n-bits x ln(2) times faster than the sampling clock.  For a 16 bit digitizer runnning at 1MSPS, we need to slew full scale and settle in 50 nsec.
+What make this situation different from other electrical design tasks, is the possibility of a valid signal spanning as little as one pixel.  To digitize the full range of signals that can be produced, the circuit and ADC together, have to settle to within 1 LSB within the time afforded by the sampling window of the ADC.  The sampling window is usually about 1/2 of the period of the sampling clock.  So, our circuit must be able to respond and settle on a time scale that is 2 x n-bits x ln(2) times faster than the sampling clock.  For a 16 bit digitizer runnning at 1MSPS, we need to slew full scale and settle in 50 nsec.
 
 But this is only part of the challenge.  In addition to the signal characteristics, we also have to be concerned with adequately driving the gates while avoiding effects such as push-through; that is where the strong pulses needed to drive the gates in the sensor generate transients on the power bus and ground which then disturb the ADC.
 
@@ -1096,7 +1096,7 @@ As we saw in the preceding section we have to be cognizant of gain and headroom 
 </p>
 
 #### Single ended signal conditioning
-The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225&mu;V/s, input noise 3.1nV/√Hz, 0.1pA/√Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with reasonably good noise performance, more than sufficient for 12 bit systems such as our "all-in-one".
+The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225V/&mu;s, input noise 3.1nV/√Hz, 0.1pA/√Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with reasonably good noise performance, more than sufficient for 12 bit systems such as our "all-in-one".
 
 <p align="center">
 <img src="Images/CCD_input_sketch.jpg" alt="CCD signal conditioning" width="80%">
@@ -1485,7 +1485,7 @@ From https://en.wikipedia.org/wiki/File:Successive-approximation_ADC_example_wor
 </p>
 
 ### Voltage reference stability: Virtual buffering
-It is easy to see that the output from the SAR is going to depend on the $V_{ref}$, and that there can be a sizable kickback in the circuit that supplies $V_{ref}$ especially when the switch closes to connect $V_{ref}$ to thr first capacitor (the largest one in the array).  Added to that, some ADCs go into standby or power down and then wake up on the first CNVST pulse.  That is a less ideal situation for our case involving a CCD where we alternate between exposure and readout.  Buffering the reference voltage would provide some mitigation for this.  But a more complete solution - idling the CNVST between readouts - can act as a virtual buffer to provide electrical as well as thermal stability with the ADC in its ready to go state.
+It is easy to see that the output from the SAR is going to depend on the $V_{ref}$, and that there can be a sizable kickback in the circuit that supplies $V_{ref}$ especially when the switch closes to connect $V_{ref}$ to the first capacitor (the largest one in the array).  Added to that, some ADCs go into standby or power down and then wake up on the first CNVST pulse.  That is a less ideal situation for our case involving a CCD where we alternate between exposure and readout.  Buffering the reference voltage would provide some mitigation for this.  But a more complete solution - idling the CNVST between readouts - can act as a virtual buffer to provide electrical as well as thermal stability with the ADC in its ready to go state.
 
 Proof is in the pudding.  Here is the "before and after" implementing a CNVST idle engine.  This is the ADC output converted to voltage scale at the sensor for easy comparison to our noise data. The x axis is time as pixel number $n \times 4 \times  \text{clock period}$. Without idling the CNVST, we see ringing.  When we idle the CNVST, the ringing disappears.  We will come back to this when we present the timing engine.
 
@@ -1678,7 +1678,7 @@ See <b>help</b> for more details.
     <tr>
       <td><b>System/Low level</b></td>
       <td><code>flexpwm [submod|mask] [ops]</code></td>
-      <td>Lower level access to the flewpwm module (see help flexpwm)</td>
+      <td>Lower level access to the flexpwm module (see help flexpwm)</td>
     </tr>
     <tr>
       <td></td>
@@ -1767,47 +1767,47 @@ See <b>help</b> for more details.
     </tr>
     <tr>
       <td></td>
-      <td><code>add ensemble</td>
+      <td><code>add ensemble</code></td>
       <td>Add data frames collating by frame number</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>clear</td>
+      <td><code>clear</code></td>
       <td>Clear acquired data frames and busy flag</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>save filespec</td>
+      <td><code>save filespec</code></td>
       <td>Save acquired data frames to disk file</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>help [key]</td>
+      <td><code>help [key]</code></td>
       <td>Display help text</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>@filespec [args]</td>
+      <td><code>@filespec [args]</code></td>
       <td>Execute commands from diskfile, args available as batchpars[]</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>!command</td>
+      <td><code>!command</code></td>
       <td>Shell command</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>[lpar]=[rpar]</td>
+      <td><code>[lpar]=[rpar]</code></td>
       <td>Execute as a line of python code using exec() or with only '=' list namespace</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>for a in [0,1,2]: @testscript "%.2f"%(a_)</td>
+      <td><code>for a in [0,1,2]: @testscript "%.2f"%(a_)</code></td>
       <td>Loop command</td>
     </tr>
     <tr>
       <td></td>
-      <td><code>quit|exit|ctrl-c</td>
+      <td><code>quit|exit|ctrl-c</code></td>
       <td>Quit and exit the Python TCD1304Controller program</td>
     </tr>
   </tbody>
