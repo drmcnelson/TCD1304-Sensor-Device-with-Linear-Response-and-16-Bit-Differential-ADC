@@ -85,11 +85,11 @@ The following shows the amplitudes of the six strong spectral lines versus expos
       <td style="padding: 0.4em 0.75em;">Digitization</td>
       <td style="padding: 0.4em 0.75em;">16-bit, 1 MSPS differential ADC</td>
     </tr>
-    <tr>
+	<tr>
       <td style="padding: 0.4em 0.75em;">Gate drivers</td>
-      <td style="padding: 0.4em 0.75em;">3&times; 74LVC1T45GW (3.3 V to VPP level translators) with series damping (200 &Omega; CLK, 82 &Omega; ICG, 82 &Omega; SH) and 0.1 &mu;F rail decoupling (&plusmn;50 mA abs max)</td>
+      <td style="padding: 0.4em 0.75em;">3&times; level-translated CCD drive (50 mA each: ICG, SH, CLK), ~50 ns SH rise time</td>
     </tr>
-    <tr>
+     <tr>
       <td style="padding: 0.4em 0.75em;">Interconnect</td>
       <td style="padding: 0.4em 0.75em;">2&times;10 IDC ribbon (SPI, logic, VD at 1.7&ndash;5.5 V)</td>
     </tr>
