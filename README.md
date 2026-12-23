@@ -36,7 +36,7 @@ Developing and posting serious yet affordable designs with verifiable metrics an
       </p>
 </div>
 
-Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The low-intensity lines (542.24, 405.6, and 577.37 nm) exhibit an offset; a similar feature appears in the PTC mean data, is invariant across the tested clock rates, and the effect is reduced to near zero by turning off charge clearance.  Our hypothesis is that this reflects trapping during shift-gate-mediated transfer to the readout register, which is masked by image lag in the absence of effective residual charge clearance (see the comparison spectra below).
+Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The low-intensity lines (542.24, 405.6, and 577.37 nm) exhibit an offset; a similar feature appears in the PTC mean data, is invariant across the tested clock rates, and the effect is reduced to near zero by turning off charge clearance.  This likely reflects trapping during shift-gate-mediated transfer to the readout register, and is masked by image lag in the absence of effective residual charge clearance.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
