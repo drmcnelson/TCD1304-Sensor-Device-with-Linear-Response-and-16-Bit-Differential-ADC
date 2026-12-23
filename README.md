@@ -36,7 +36,7 @@ Developing and posting serious yet affordable designs with verifiable metrics an
       </p>
 </div>
 
-The following shows the amplitudes of the six strong spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The three weakest lines (542.24, 405.6, and 577.37 nm) exhibit a foot. A similar behavior is seen in PTC mean data. We therefore suspect trapping in the shift gate mediated transfer to the readout register.
+Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The three weakest lines (542.24, 405.6, and 577.37 nm) exhibit a low-exposure foot; a similar feature appears in the PTC mean data and is invariant across the tested clock rates. One hypothesis is trapping during shift-gate-mediated transfer to the readout register, which would otherwise be masked by image lag in the absence of effective residual charge clearance.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
