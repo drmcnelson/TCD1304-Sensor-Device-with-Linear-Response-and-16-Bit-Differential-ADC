@@ -75,7 +75,7 @@ Amplitudes of six strong CFL spectral lines versus exposure time (qualitative du
     </tr>
     <tr>
       <td style="padding: 0.4em 0.75em;">Controller</td>
-      <td style="padding: 0.4em 0.75em;">Teensy 4.0 / 4.1 (NXP i.MX RT1060, ARM Cortex-M7, 600 MHz, 480 Mbps USB)</td>
+      <td style="padding: 0.4em 0.75em;">Teensy 4.0 / 4.1 (NXP i.MX RT1062, ARM Cortex-M7, 600 MHz, 480 Mbps USB)</td>
     </tr>
     <tr>
       <td style="padding: 0.4em 0.75em;">Analog Front-End (AFE)</td>
@@ -327,7 +327,7 @@ Residual charge (ghosting) as a function of number shift pulses with fit to our 
 
 ### Spectral response
 
-Quantum efficiency for a silicon CCD generally cuts off at ~340 nm due to the glass window and rolls off from above ~600–700 nm to 1100nm as the optical penetration depth $\delta = 1/\alpha$ increases approaching the silicon absorption edge at 1107nm ($\mathrm{QE}(\lambda) \propto 1 - \exp[-\alpha(\lambda) t_{\mathrm{eff}}]$.
+Quantum efficiency for a silicon CCD generally cuts off at ~340 nm due to the glass window and rolls off from above ~600–700 nm to 1100nm as the optical penetration depth $\delta = 1/\alpha$ increases approaching the silicon absorption edge at 1107nm ($\mathrm{QE}(\lambda) \propto 1 - \exp[-\alpha(\lambda) t_{\mathrm{eff}}]$).
 
 Below are (a) the relative spectral response from the TCD1304DG datasheet, (b) representative quantum efficiency curves for backside-illuminated silicon CCDs from Janesick (1987, Fig. 14), and (c) transmittance of an uncoated 0.5 mm borosilicate window (refractiveindex.net). The datasheet curve stops at 400 nm, though usable response extends into the near-UV toward the window cutoff; third-party modifications (window removal or scintillator/lumogen coatings) have been used to reach below 200 nm.
 
@@ -416,7 +416,7 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Core Linearity (INL)</strong></td>
-      <td>&lt; 0.05%, to 1.1 V<br> &lt; 0.20% to 1.3 V</td>
+      <td>&lt; 0.05%, to 1.0 V<br> &lt; 0.20% to 1.1 V</td>
       <td>±3% (typical)</td>
       <td>Ten times better INL in our implementation</td>
     </tr>
@@ -572,6 +572,7 @@ The Python code directory [(here)](Python/) provides
 A collection of bash shell scripts that use DataReader.py to generate graphs of various sorts.
 </li>
 </ul>
+</div>
 
 The software design emphasizes flexible simplicity and performance, again with anticipation that scientist users can modify the Python code to their purposes.   The command "help" lists detailed help text from the controller and from the Python code.
 
@@ -660,7 +661,7 @@ You can assemble the boards yourself, or if you prefer, please feel free to cont
 If you want to assemble your boards, and this is your first time assembling an SMT board, search for an introduction to DIY SMT assembly, [for example here](https://www.kingfieldpcb.com/essential-tips-for-diy-smt-assembly/).
 
 Here are some notes on how we do assembly.
-We order PCBs from AllPCB, JPLPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
+We order PCBs from Aivon (formerly AllPCB), JLCPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
 
 ### USB connection
 We recommend using a powered USB hub with switches to turn individual USB devices off and on. When you shop for this, make sure it supports high-speed (at least USB2.0) and can supply at least 1A per port.  For example, a powered 7-port USB hub should be able to supply at least 1A x 5V x 7 ports = 35W.  
@@ -692,7 +693,7 @@ As of this update, the default amplifier gain setting for the sensor board is ga
 
 Gain is configured in the second stage amplifier IC5, the THS4521. This is a fully differential amplifier, or FDA. The gains are equal to R12/R10 and R13/R9.  
   
-  The default configuration provides a full scale range of about 4V.096.  This  corresponds to a gain of 1 on each side of the FDA.  We use 1.00K, 0.1%, 1/10W resistors for all four of R9, R10, R12 and R13.
+  The default configuration provides a full scale range of about 4.096V.  This  corresponds to a gain of 1 on each side of the FDA.  We use 1.00K, 0.1%, 1/10W resistors for all four of R9, R10, R12 and R13.
   
   If you decide to customize the gain setting, make sure that you use 0.1% tolerance resistors or better and be sure to match the gains on each side of the FDA.  Remember that the output of the TCD1304 is from 2.5V and swings downwards.  Set RV1 to the midpoint of your swing.  If you are using high gain and clipping, be careful that your dark level is at least 50-100mV above zero so that you can accurately measure the noise and variance.
   
@@ -957,7 +958,7 @@ After settling on the parameters and digging through our box of lenses and grati
 
 The basic function of a CCD sensor is that it records a discrete pattern of light in space (or wavelength) onto an array of photodetectors, which are then read back as a discrete series of voltages. Since this readout involves clocking the CCD shift register, the output becomes a series of voltages in time.
 
-The following is a simplified circuit model for a linear CCD.  We show an array of pixels each compromising a photodiode and capacitor connected by a switch to one element of an analog shift register. In this example each element of the shift register has two gates which are used to shuttle charge packets along the register.
+The following is a simplified circuit model for a linear CCD.  We show an array of pixels each comprising a photodiode and capacitor connected by a switch to one element of an analog shift register. In this example each element of the shift register has two gates which are used to shuttle charge packets along the register.
 
 <p align="center">
 <img src="Images/Device_simplified_single_channel.jpg" alt="CCD Readout" width="55%">
@@ -1039,7 +1040,7 @@ Electrical characteristics of the TCD1304 output are described on page 3 of the 
 <img src="Images/TCD1304_outputdiagram.jpg" alt="TCD1304 internal digram" width="40%">
 </p>
 
-In fact, V<sub>SAT</sub> actually runs to 1.8V and the limit is not one of saturation in the sense of saturating a detector well.  The swing 2.5V - 1.8V = 0.7V which is one diode drop above ground.  The output stage of the sensor, a floating node (a diode acting as a capacitor) and NMOS follower, simply run out of room at this point. We will show the data in a moment.
+In fact, V<sub>SAT</sub> actually runs to 1.8V and the limit is not saturation in the sense of saturating a detector well.  The swing 2.5V - 1.8V = 0.7V which is one diode drop above ground.  The output stage of the sensor, a floating node (a diode acting as a capacitor) and NMOS follower, simply run out of room at this point. We will show the data in a moment.
 
 #### TCD1304DG noise (actual)
 The TCD1304DG datasheet reports dark noise as 2mV (typ, max 5mv) with 10 ms exposure. The following shows our measurement of the dark noise as a function of exposure time using our 16 bit sensor board.  As expected, dark noise is linear in exposure time. But there appears to be a floor for dark noise at about 0.6mV, which it approaches for exposure times less than 20ms. 
@@ -1056,13 +1057,13 @@ Removing the chip from the board, the electrical noise is about 14uV. So it seem
 
 Dark noise is known to be related to temperature with the usual Boltzmann dependence.  Generally only modest changes in noise are achieved with modest cooling.
 
-#### TCD1304G output (actual)
+#### TCD1304DG output (actual)
 
 The following shows the actual output swing of the TCD1304DG.  These are mean intensities (blue) and variances (orange) for 800 frames collected at each exposure time.  The means and variancs are calculated pixel by pixel at each exposure.  The graphed quantities are the medians of the mean and variance over the array.
 
 Notice that the output swing goes to 1.8V and it closely follows the linear fit line to 1.25V.  The datasheet specifies 600mV as saturation, and is obviously not correct.  Moreover, this 1.8V output corresponds to one diode drop above ground, most likely a limit of the output circuit rather than saturation.  Further, at full scale we do not see blooming in the spectra shown at the top of the README,
 
-Also notice that the variance collapses almost as soon as the mean leaves the linear fit line.  Variance measurement requires a large headroom equal to several times noise.  In this circuit we have a full scale range of 4V.  We are likely seeing collapse as the output begins to approach it is limit at one diode drop above ground inside the TCD1304.
+Also notice that the variance collapses almost as soon as the mean leaves the linear fit line.  Variance measurement requires a large headroom equal to several times noise.  In this circuit we have a full scale range of 4V.  We are likely seeing collapse as the output begins to approach its limit at one diode drop above ground inside the TCD1304.
 
 <div align="center">
 <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.means.jpg" width="60%">
@@ -1358,7 +1359,7 @@ Spectra with LED on (blue curve) for (a) 17 msec or (b) 4 msec, each immediately
 The following figure shows the residual carry-over as a function of the width of the pulse applied to the shift gate at each of several voltages. This data was collected using our analog board to allow us to vary the voltage applied to the shift gate. We show the fit to an exponential for each voltage.  The floor and exponential follow voltage.  The time constant of the driving circuit is 600pf x 100 ohm = 60nsec for the analog board. We see that at 4V the residual charge plateaus by 1usec.
 
 <p align="center">
-<img src="Images/Carryover_time_voltage_ADU.jpg" width="65%">
+<img src="Images/Carryover_time_voltage_Volts.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge is reduced with increasing shift gate pulse width and voltage.
 </p>
@@ -1367,7 +1368,7 @@ Residual charge is reduced with increasing shift gate pulse width and voltage.
 Based on our conceptual model for the pixel we might expect the residual charge floor to follow a "Boltzmann" like curve in the applied voltage.  The next figure shows the floor from the above study versus the voltage of the shift gate pulse.  We see that it does indeed follow a simple exponential in voltage.  Perhaps fortuitously, the coefficient is approximately the well depth and the "rate" constant is about 1V.
 
 <p align="center">
-<img src="Images/FloorVsVoltage.jpg" width="65%">
+<img src="Images/FloorVsVoltageVolts.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 The residual charge floor following a single pulse versus shift gate voltage with fit to a Boltzmann.
 </p>
@@ -1400,7 +1401,7 @@ $S(N)=R⋅(1−R)^{N−1}(q_0​−q_\Delta)+q_\Delta$
 
 However, this is not quite sufficient. We need to account for multi-rate detrapping.  We can approximate this effect in an empirical way as thermal-like in N.
 
-$$S(N)=R(1−R)^{N−1}(q_0​−q_\Delta​)+q_\Delta * e^{−\gamma(N−1)}$$
+$$S(N)=R(1−R)^{N−1}(q_0​−q_\Delta​)+q_\Delta{\ }e^{−\gamma(N−1)}$$
 
 Let's see if the model works. We collected data sets as above using a green LED with our 16 bit sensor board and Teensy 4 controller, and varied the number of pulses to the shift gate, each pulse is 4V and 1usec.  The following figure shows the residual carry-over versus the number of pulses to the shift gate for different values of the LED "on" time and different periods of the shift gate.  We fit each of these to our model.  We see that the curves are largely insensitive to the initial intensity and pulse period, R ranges from 0.44 to 0.54 and γ ranges from 0.082 to 0.10.  For these values, the residual charge carry-over signal should fall below dark noise within 20 pulses of the shift gate.
 
@@ -1420,8 +1421,35 @@ Residual charge clearance following a full scale, as above (a) LED on and (b) th
 </p>
 </p>
 
+### Metrology and residual charge clearance
 
-We see that residual charge is a necessary part of the physics of the CCD detector device and features multiple regimes for shifting charge withing the device.  We can mitigate the residual charge effect to prevent "ghosting" in our data by driving the shift gate with adequate voltage, current and time, combined with pulsing or idling the shift gate between exposures.  Both idling in PLM mode and clearing in PIT mode are implemented in our firmware in a way that preserves deterministic timing for both timed and interrupt driven operation - as evidenced in the reported performance metrics.  
+Effective residual charge clearance means that each exposure begins with a fresh detector; we no longer have an effectively unpredictable offset from the slow to release charges left over from the previous readout. But there is a flip side; the first charges produced in an exposure go to trap filling. So again we have an offset.  But now the offset depends on the number of traps in the silicon (and consequently temperature, bias, and clearing history). And quantitative measurements begin only after trap filling.  Consequently, effective residual charge clearance is an important part of obtaining a deterministic result.
+
+The following data are collected in "pulse mode" with frames launched by the programmable interrupt timer (PIT).  The firmware in this mode, allows us to set the number and period of clearing pulses prior to each exposure. This is an early data set in our work with the TCD1304, collected using an optical fiber (200 µm) rather than with a NA-matching lens and 50 µm slit.  However the effect we want to describe is largely independent of optics.
+
+The figure on the left (a) shows spectra collected with 10 clearing pulses.  The figure on the right (b) was collected with 0 clearing pulses.  With 10 clearing pulses (a) we have a repeatable baseline. Setting clearing pulses to 0 in (b) results in an exposure-dependent inter-line pedestal.
+
+<p align="center">
+<img src="Images/CFL_PIT_clearance_spectra_260329.jpg" width="90%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+CFL spectra with 200 µm fiber, collected with 10 clearing pulses (a) and with no clearing pulses (b).
+</p>
+</p>
+
+The next figures show peak intensity versus exposure time, again with 10 clearing pulses in (a) and 0 clearing pulses in (b).  With even 10 clearing pulses (a), there is a visible low-exposure threshold before the peaks rise to a linear trajectory.  With no clearing pulses (b), the inter-frame carry-over lifts the low-end response and masks the behavior.
+
+<p align="center">
+<img src="Images/CFL_PIT_clearance_linearity_260329.jpg" width="90%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+CFL peak height versus exposure time with 200 µm fiber, collected with 10 clearing pulses (a) and with no clearing pulses (b).
+</p>
+</p>
+
+Effective residual charge clearance puts the detector in a deterministic starting state for each exposure: any low-intensity trap-filling offset belongs strictly to the current frame. Without effective clearance, the low-intensity response depends on prior frames through inter-frame carry-over, making it much harder to trust where the linear regime begins in sensitive measurements such as Raman spectroscopy ([also see the INL behaviors here](#comparison-to-a-widely-used-commercial-spectrometer)).
+
+### Summary and firmware controls
+
+Mitigating residual charge requires adequate shift-gate drive (voltage, current, and pulse width) paired with either idling between exposures in PLM mode or clearing pulses in PIT mode. Both modes are implemented in firmware to preserve deterministic timing across timed and interrupt-driven operation.
 
 
 ## Further details of CCDs and ADCs
