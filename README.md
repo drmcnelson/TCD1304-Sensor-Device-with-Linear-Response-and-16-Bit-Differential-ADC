@@ -36,7 +36,7 @@ Developing and posting serious yet affordable designs with verifiable metrics an
       </p>
 </div>
 
-The following shows the amplitudes of the six strong spectral lines versus exposure time. CFLs have flicker, so this is qualitative.  Nonetheless, we see that all of the spectral lines are linear and roll off to saturation in a similar manner over the same voltage range.  The weaker lines reveal effects due to charge trapping in the detector silicon (and clearance between exposures) which we will describe later in the README.
+The following shows the amplitudes of the six strong spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The three weakest lines (542.24, 405.6, and 577.37 nm) exhibit a foot. A similar behavior is seen in PTC mean data. We therefore suspect trapping in the shift gate mediated transfer to the readout register.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
@@ -191,7 +191,7 @@ The following table lists key performance metrics for the radiometric CCD sensor
 
 ### Integral Non-Linearity
 
-The following two figures show integral nonlinearity (INL) versus voltage referenced to the detector output (AFE input). The system achieves better than  0.2% INL to 1.1V. Expanding the range in the second figure, we see better than 0.05% INL over much of the range up to 1V. Overall we see trap filling at low intensity with a smooth transitioning to linear response and then roll-off as the detector's output approaches its cut-off at about one diode drop above ground.  The high linearity regime is consistent with photodiode response while the low end corresponds to trap filling and we see roll-off as the output swings toward one diode drop above ground.  In other words, rather than the AFE and ADC, we are seeing the behaviors of the sensor silicon and its readout circuit.
+The following two figures show integral nonlinearity (INL) versus voltage referenced to the detector output (AFE input). The system achieves better than  0.2% INL to 1.1V. Expanding the range in the second figure, we see better than 0.05% INL over the range up to 1V.  The up-turn at low intensity is consistent with the pedestal seen in PTC means, which may be trapping as will be explained. The high linearity regime is consistent with a photodiode detector. The roll-off at high intensity occurs as the output swings toward one diode drop above ground.
 
 <br>
 <div align="center">
@@ -307,13 +307,23 @@ In both the pixel and median methods, read noise increases with clock period whi
 
 ### Residual charge clearance
 
-The following figures show spectra for an LED followed immediately by a same length exposure with the LED turned off; first with two intensities levels of the LED and two assertions of the shift gate prior to the off exposure, and then after repeated assertions to aggressively clear the residual charge to dark noise.  The spacing in time, drive current and voltage of the clearing pulses follow a quantitative model which we describe in the section [Residual Charge Effects and Mitigation](#residual-charge-effects-and-mitigation).
+The following figures show spectra for an LED followed immediately by a same length exposure with the LED turned off; first with two intensities levels of the LED and two assertions of the shift gate prior to the off exposure, and then after repeated assertions to aggressively clear the residual charge to dark noise.
 
 <div align="center">
       <img src="Images/GreenLED_OnOff_2pulses_10usec_260419.jpg" width="60%"><br>
       <img src="Images/GreenLED_OnOff_20pulses_10usec_260419.jpg" width="40%"><br>
       <p align="center" style="margin-left:5em;margin-right:5em">LED on (blue) and residual charge spectra (orange), 2, 2, and 20 clearing pulses.  Trapped charges are cleared by idling the shift gate at 10usec intervals.</p>
 </div>
+
+  The spacing in time, drive current and voltage of the clearing pulses follow a quantitative model which we describe in the section [Residual Charge Effects and Mitigation](#residual-charge-effects-and-mitigation).
+  
+<p align="center">
+<img src="Images/ResidualElectronsVsPulses_CLK1.0usec_Period10usec_20_abbreviated.jpg" width="65%">
+<p align="center" style="margin-left:5em;margin-right:5em">
+Residual charge (ghosting) as a function of number shift pulses with fit to our model.
+</p>
+</p>
+
 
 ### Spectral response
 
@@ -1388,20 +1398,20 @@ Since 1-R is less than 1, we have:
 - Readout at large N:
 $S(N)=R⋅(1−R)^{N−1}(q_0​−q_\Delta)+q_\Delta$
 
-However, this is not quite sufficient. We need to account for charge trapping in the silicon. This is a slower process compared to the above.  For purposes of numerics, we can approximate the effect as  thermal-like decay in N.
+However, this is not quite sufficient. We need to account for multi-rate detrapping.  We can approximate this effect in an empirical way as thermal-like in N.
 
 $$S(N)=R(1−R)^{N−1}(q_0​−q_\Delta​)+q_\Delta * e^{−\gamma(N−1)}$$
 
 Let's see if the model works. We collected data sets as above using a green LED with our 16 bit sensor board and Teensy 4 controller, and varied the number of pulses to the shift gate, each pulse is 4V and 1usec.  The following figure shows the residual carry-over versus the number of pulses to the shift gate for different values of the LED "on" time and different periods of the shift gate.  We fit each of these to our model.  We see that the curves are largely insensitive to the initial intensity and pulse period, R ranges from 0.44 to 0.54 and γ ranges from 0.082 to 0.10.  For these values, the residual charge carry-over signal should fall below dark noise within 20 pulses of the shift gate.
 
 <p align="center">
-<img src="Images/ResidualADUsVsPulsesCLK1.0usec.jpg" width="65%">
+<img src="Images/ResidualElectronsVsPulses_CLK1.0usec_Period10usec_20.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
-Residual charge (ghosting) as a function of number shift pulses fit to "charge shovel" model with charge trapping.
+Residual charge (ghosting) as a function of number shift pulses fit to our model.
 </p>
 </p>
 
-But, does it work?  The following shows a full scale exposure followed by 20 clearing pulses and then the "off" frame, collected as above.  As predicted, the residual charge signal is indeed under the dark noise.
+For confirmation, the following shows a full scale exposure followed by 20 clearing pulses and the "off" frame, collected as above.  As predicted, the residual charge signal is indeed under the dark noise.
 
 <p align="center">
 <img src="Images/GreenLED_17ms_period1e-05secs_clk1e-06secs_CP20.jpg" width="65%">
