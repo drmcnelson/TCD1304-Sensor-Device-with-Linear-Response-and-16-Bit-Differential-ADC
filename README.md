@@ -36,7 +36,7 @@ Developing and posting serious yet affordable designs with verifiable metrics an
       </p>
 </div>
 
-Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The low intensity lines (542.24, 405.6, and 577.37 nm) exhibit an offset; a similar feature appears in the PTC mean data and is invariant across the tested clock rates. One hypothesis is trapping during shift-gate-mediated transfer to the readout register, which would otherwise be masked by image lag in the absence of effective residual charge clearance.
+Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The low-intensity lines (542.24, 405.6, and 577.37 nm) exhibit an offset; a similar feature appears in the PTC mean data, is invariant across the tested clock rates, and the effect is reduced to near zero by turning off charge clearance.  Our hypothesis is that this reflects trapping during shift-gate-mediated transfer to the readout register, which is masked by image lag in the absence of effective residual charge clearance (see the comparison spectra below).
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
@@ -352,7 +352,7 @@ The following figure compares simple CFL spectra, (a) the new radiometric linear
 
 <div align="center">
       <img src="Images/Comparison_CFLspectra.jpg" width="90%"><br>
-      <p align="center" style="margin-left:5em;margin-right:5em">CFL spectra recorded with (a) the new radiometric instrument and (b) the commercial instrument.  In the new instrument, narrow spectral lines are unattenuated and return to baseline.
+      <p align="center" style="margin-left:5em;margin-right:5em">CFL spectra recorded with (a) the new radiometric instrument and (b) the commercial instrument. In the new instrument, narrow spectral lines are unattenuated and return cleanly to the 0.00 V baseline.
       </p>
 </div>
 
@@ -360,7 +360,7 @@ Graphing the peak heights versus exposure time, we can see that the new instrume
 
 <div align="center">
       <img src="Images/ComparisonG4_CFLlinearity.jpg" width="90%"><br>
-      <p align="center" style="margin-left:5em;margin-right:5em">Peak height versus exposure time.  The new radiometric instrument (a) appears linear to near saturation with roll off at the same voltage for all of the spectral lines.</p>
+      <p align="center" style="margin-left:5em;margin-right:5em">Peak height versus exposure time for (a) the new radiometric instrument and (b) the commercial instrument. The new instrument (a) tracks linearly to near saturation with roll-off at the same voltage (~1.7–1.75 V) across all spectral lines. Strong residual charge clearance in (a) reveals charge trapping effects at low intensity, which are otherwise masked by image lag.</p>
 </div>
 
 Keeping in mind the flicker associated with a CFL, here we graph linear residuals (INL).  We can see that the INL in the new radiometric sensor follows a single tight cluster and shows better linearity, albeit with some noise due to the CFL.
