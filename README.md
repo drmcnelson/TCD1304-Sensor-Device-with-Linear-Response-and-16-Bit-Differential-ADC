@@ -356,7 +356,7 @@ The following figure compares simple CFL spectra, (a) the new radiometric linear
       </p>
 </div>
 
-Graphing the peak heights versus exposure time, we can see that the new instrument is linear over nearly its entire range and we are able to resolve and track the weak but sharp line at 577nm.
+Graphing the peak heights versus exposure time, we can see that the new instrument is linear over nearly its entire range and we are able to resolve and track the weak but sharp line at 577nm.  The lower intensity lines demonstrate trapping effects associated with effective residual charge clearance that otherwise may be hidden by carry-over. (See the sections [Residual Charge Effects ...](#residual-charge-effects-and-mitigation) and [Metrology and residual charge clearance](#metrology-and-residual-charge-clearance))
 
 <div align="center">
       <img src="Images/ComparisonG4_CFLlinearity.jpg" width="90%"><br>
