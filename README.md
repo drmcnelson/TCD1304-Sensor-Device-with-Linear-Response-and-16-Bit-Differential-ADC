@@ -27,12 +27,12 @@ Developing and posting serious yet affordable designs with verifiable metrics an
 
 **This README** covers five areas (after this introduction): (1) Performance metrics including linearity, methodology and comparisons to a commercial option and to a back thinned sensor. (2) Repository contents, a high level description of the hardware and software and how to source and work with the hardware, firmware, and Python client software tools. (3) Spectrometer optics and construction of the instrument used for testing. (4) The electrical, firmware and software design, and issues that need to be understood and addressed in designing for a scientific application using a CCD sensor. (5) A more in-depth discussion of CCD operation, residual charge transfer, ADC internals and CCD-ADC interactions, and our techniques for residual charge clearance and virtual buffering.  A user command reference is provided in the appendix.
 
-**Preview of capabilities:** The following figure touches on some of the capabilities of the new radiometric sensor system. This is an emission spectrum of a compact fluorescent lamp (CFL), recorded with the spectrometer described later in the README, [here](#spectrometer-design-and-construction). Notice the unattenuated sharp spectral lines surrounded by a flat baseline. The inset shows the phosphorescent emission in the 590 nm range and resolves the sharp doublet (2.1 nm separation, Hg ~577/579 nm) cleanly back to baseline.
+**Preview of capabilities:** Emission spectrum of a compact fluorescent lamp (CFL) recorded with the radiometric sensor system detailed below (main trace: 0.013 s; inset: 0.039 s). Sharp lines sit on a flat baseline with no discernible blooming or tailing, and the inset resolves the Hg doublet (~577/579 nm) with a clean return to baseline between features.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.notsatwithinset.jpg" width="50%"><br>
       <p align="center" style="margin-left:5em;margin-right:5em">
-      <b>CFL spectrum with the new radiometric CCD sensor system</b>
+      <b>CFL emission spectrum from the radiometric TCD1304 system (0.013 s main, 0.039 s inset) with flat baseline and no discernible blooming; Hg doublet (~577/579 nm) resolved back to baseline.
       </p>
 </div>
 <br>
