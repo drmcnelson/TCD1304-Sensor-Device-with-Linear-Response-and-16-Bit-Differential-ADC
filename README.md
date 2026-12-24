@@ -18,7 +18,7 @@ By [Dr M. C. Nelson](https://github.com/drmcnelson/TCD1304-Sensor-Device-with-Li
 This repository provides a well characterized, radiometric linear CCD detector system for scientific spectroscopy and imaging, in open source hardware, firmware and software. The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40e<sup>-</sup>, and deterministic residual charge clearance to below noise (effectively 0 lag).
 Supporting data are provided here along with a complete set of fab files, source codes, detailed instructions and description of design principles and methodology.
 
-**This update** expands the metrics of the TCD1304 sensor system and measurement methodology relative to the original version. Some of the important results are (a) that the native output swing of the detector is about 1.8V - from its DC level of 2.5V down to one diode drop above ground - with high linearity holding over the larger part of this range and without blooming. (b) stable conversion gain of ~50e<sup>-</sup>/mV with master clock periods from 0.4 to 1&mu;s and (c) dark noise 40-42e<sup>-</sup>, (one extra e<sup>-</sup> per &mu;s increase in the pixel clock period). 
+**This update** expands the metrics of the TCD1304 sensor system and measurement methodology relative to the original version. Some of the important results are (a) that the native output swing of the detector is about 1.8V - from its DC level of 2.5V down to one diode drop above ground - with high linearity holding over the larger part of this range and without blooming. (b) stable conversion gain of ~50e<sup>-</sup>/mV with master clock periods from 0.4 to 1&mu;s and (c) read/dark noise 40-42e<sup>-</sup>, (one extra e<sup>-</sup> per &mu;s increase in the pixel clock period). 
 
 **Background:** This offering follows from an effort to delineate and address well known and less well known behaviors of linear CCD detectors and spectrometers, produce a definitive design that addresses all of these issues, and make it publicly available as a GitHub repository.  Our initial design - in achieving some degree of electrical transparency - allowed us to study the sensor from a device physics point of view, which then further informed our electrical design and operation of the device. The present update is the "roll-up" with improvements in operating range and performance metrics.
 
@@ -27,21 +27,12 @@ Developing and posting serious yet affordable designs with verifiable metrics an
 
 **This README** covers five areas (after this introduction): (1) Performance metrics including linearity, methodology and comparisons to a commercial option and to a back thinned sensor. (2) Repository contents, a high level description of the hardware and software and how to source and work with the hardware, firmware, and Python client software tools. (3) Spectrometer optics and construction of the instrument used for testing. (4) The electrical, firmware and software design, and issues that need to be understood and addressed in designing for a scientific application using a CCD sensor. (5) A more in-depth discussion of CCD operation, residual charge transfer, ADC internals and CCD-ADC interactions, and our techniques for residual charge clearance and virtual buffering.  A user command reference is provided in the appendix.
 
-**Preview of capabilities:**  The following two figures touch on some of the capabilities of the new radiometric sensor system. The first figure is an emission spectrum of a compact fluorescent lamp (CFL), recorded with the spectrometer described later in the README, [here](#spectrometer-design-and-construction). Notice the unattenuated sharp spectral lines surrounded by flat baseline. The inset shows the phosphorescent emission in the 590nm range and return to baseline between the two sharp spectral lines.
+**Preview of capabilities:** The following figure touches on some of the capabilities of the new radiometric sensor system. This is an emission spectrum of a compact fluorescent lamp (CFL), recorded with the spectrometer described later in the README, [here](#spectrometer-design-and-construction). Notice the unattenuated sharp spectral lines surrounded by a flat baseline. The inset shows the phosphorescent emission in the 590 nm range and resolves the sharp doublet (2.1 nm separation, Hg ~577/579 nm) cleanly back to baseline.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.notsatwithinset.jpg" width="50%"><br>
       <p align="center" style="margin-left:5em;margin-right:5em">
       <b>CFL spectrum with the new radiometric CCD sensor system</b>
-      </p>
-</div>
-
-Amplitudes of six strong CFL spectral lines versus exposure time (qualitative due to lamp flicker). All lines track linearly over their unsaturated range and compress toward saturation around ~1.7–1.75 V. The low-intensity lines (542.24, 405.6, and 577.37 nm) exhibit an offset; a similar feature appears in the PTC mean data, is invariant across the tested clock rates, and the effect is reduced to near zero by turning off charge clearance.  This likely reflects trapping during shift-gate-mediated transfer to the readout register, and is masked by image lag in the absence of effective residual charge clearance.
-
-<div align="center">
-      <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.CFLlinearity.jpg" width="50%"><br>
-      <p align="center" style="margin-left:5em;margin-right:5em">
-      <b>Peak heights versus exposure time for the six strongest peaks shown in the CFL spectrum of the previous figure</b>
       </p>
 </div>
 <br>
@@ -440,7 +431,7 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Cooling</strong></td>
-      <td>External TEC ony</td>
+      <td>External TEC only</td>
       <td>Built-in one-stage TE cooling (~5 °C)</td>
       <td>Modest cooling, modest noise improvement.</td>
     </tr>
@@ -448,7 +439,7 @@ The following table compares performance metrics and other aspects of the new ra
       <td><strong>Chip Support</strong></td>
       <td>1 or 2 voltages  4-7 V<br>2 gates+clk</td>
       <td>Multi-rail, -10V to 15V<br>7 gates+clk,</td>
-      <td>TCD1304 has less complexity but with direct shift gate acces </td>
+      <td>TCD1304 has less complexity but with direct shift gate access </td>
     </tr>
     <tr>
       <td><strong>Sensor Chip Cost and Availability</strong></td>
@@ -534,7 +525,7 @@ This is a two board system, sensor and controller.  This provides better noise p
 
 #### Sensor board files
 
-In this repository you will find the FAB files for the sensor board in the subdirectory of this repository [TCD1304_SPI_Rev0.2b](Electrical_Designs/TCD1304_SPI_Rev0.2b) (gerbers, drill files, parts list, etc).  We do sometimes assemble this ourselves.  More often we have it assembled by a PCBA service such Aivon (formerly ALLPCB) or PCBWAY.
+In this repository you will find the FAB files for the sensor board in the subdirectory of this repository [TCD1304_SPI_Rev0.2b](Electrical_Designs/TCD1304_SPI_Rev0.2b) (gerbers, drill files, parts list, etc).  We do sometimes assemble this ourselves.  More often we have it assembled by a PCBA service such as Aivon (formerly ALLPCB) or PCBWAY.
 
 #### Controller files
 
@@ -766,7 +757,7 @@ The controller should open a graphics window.  The desktop will look something l
 <img src="Images/Screenshot_from_2026-01-04_17-29-11.jpg" width="60%">
 </p>
 
-Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides high level commands such as wait, loop, save to disk, batch and shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing the software and firmware commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
+Notice that in the console window, we have a prompt.  This is the command line interface presented by the Python program.  The Python CLI provides high level commands such as wait, loop, save to disk, batch and shell commands, etc., and passes all other commands to the hardware.  The command **help**, produces a listing of the commands recognized by the hardware and Python CLIs.   A listing of the software and firmware commands can be found at the [bottom of this readme](#appendix-a---quick-command-list).
 
 #### Firmware command line interpretor
 **The firmware** provides commands at three levels.  The high level commands include the following to collect clocked or triggered data.
@@ -985,7 +976,7 @@ But this is only part of the challenge.  In addition to the signal characteristi
 
 A third challenge is that sampling and readout in a CCD instrument are not continuous; we have quiet periods while the photodiodes integrate light followed by active periods where we acquire the readout from the array.  Modern ADC's go into a standby mode when not active and may ring on the first samples after being awoken.
 
-Altogether there are several challenges that originate in the task of reading a CCD detector.  With that overview, lets talk about circuit design for a CCD.
+Altogether there are several challenges that originate in the task of reading a CCD detector.  With that overview, let's talk about circuit design for a CCD.
 
 ---
 
@@ -994,7 +985,7 @@ Altogether there are several challenges that originate in the task of reading a 
 We now describe some of the elements of circuit design for a CCD based spectrometer (or imaging system).
 This will be something of a tutorial.  The idea is to support open science.  That includes being open about what you need to know to design something like this for yourself. We assume some basic knowledge of electronics.  The "attentive reader" will note that we make extensive use of SPICE models.  A set of these is provided in the [SPICE subdirectory](SPICE/).  These form the basis of many of the illustrations shown in this README.
 
-We start with characteristics of the TCD1304DG and then proceed through signal conditioning, interfacing to the ADC, the gate drivers, and the power architecture.  Our description of the sensor are initially at a level sufficient to develop the basic electrical design.  Later we will revisit these devices in more detail, drawing from a classic paper in the literature of the CCD detector, and develop the final touch that gets us to metrologic performance with &lt; 0.2% INL.  First, we need some of the basics for reading and operating a CCD and interfacing to an ADC.
+We start with characteristics of the TCD1304DG and then proceed through signal conditioning, interfacing to the ADC, the gate drivers, and the power architecture.  Our description of the sensor is initially at a level sufficient to develop the basic electrical design.  Later we will revisit these devices in more detail, drawing from a classic paper in the literature of the CCD detector, and develop the final touch that gets us to metrologic performance with &lt; 0.2% INL.  First, we need some of the basics for reading and operating a CCD and interfacing to an ADC.
 
 ### TCD1304DG electrical characteristics and operation
 The TCD1304DG datasheet can be downloaded [here](https://toshiba.semicon-storage.com/us/semiconductor/product/linear-image-sensors/detail.TCD1304DG.html).
@@ -1020,7 +1011,7 @@ As depicted, exposure begins and ends on the trailing end of pulses asserted on 
 
 #### Gate capacitances
 
-A table of capacitances for these pins is found on page 5. Without going into the details of how CCDs are constructed [(see here](https://www.chronix.co.jp/chronixjp/material/pdf/chronix/CCD-Image-Sensor-English.pdf)), we can infer that the large capacitance of the SH and ICG pins are consistent with these playing an important role in harvesting charge in the device. Four clock cycles per pixel readout further indicates a 4 cycle type CCD analog shift register. 
+A table of capacitances for these pins is found on page 5. Without going into the details of how CCDs are constructed ([see here](https://www.chronix.co.jp/chronixjp/material/pdf/chronix/CCD-Image-Sensor-English.pdf)), we can infer that the large capacitance of the SH and ICG pins are consistent with these playing an important role in harvesting charge in the device. Four clock cycles per pixel readout further indicates a 4 cycle type CCD analog shift register. 
 
 We discuss how to drive the gates, and in particular the shift gate [here](#gate-driver-and-analog-signal-integrity).  The present discussion focuses on the analog signal conditioning part of the design.
 
@@ -1059,7 +1050,7 @@ Dark noise is known to be related to temperature with the usual Boltzmann depend
 
 #### TCD1304DG output (actual)
 
-The following shows the actual output swing of the TCD1304DG.  These are mean intensities (blue) and variances (orange) for 800 frames collected at each exposure time.  The means and variancs are calculated pixel by pixel at each exposure.  The graphed quantities are the medians of the mean and variance over the array.
+The following shows the actual output swing of the TCD1304DG.  These are mean intensities (blue) and variances (orange) for 800 frames collected at each exposure time.  The means and variances are calculated pixel by pixel at each exposure.  The graphed quantities are the medians of the mean and variance over the array.
 
 Notice that the output swing goes to 1.8V and it closely follows the linear fit line to 1.25V.  The datasheet specifies 600mV as saturation, and is obviously not correct.  Moreover, this 1.8V output corresponds to one diode drop above ground, most likely a limit of the output circuit rather than saturation.  Further, at full scale we do not see blooming in the spectra shown at the top of the README,
 
@@ -1103,7 +1094,7 @@ The first step in our signal chain is to map the negative output of the sensor o
 As we saw in the preceding section we have to be cognizant of gain and headroom when we configure our signal conditioning circuits.
 
 <p align="center">
-<img src="Images/ccd_output_convert.jpg" alt="TCD1304 internal digram" width="70%">
+<img src="Images/ccd_output_convert.jpg" alt="TCD1304 internal diagram" width="70%">
 </p>
 
 #### Single ended signal conditioning
@@ -1156,7 +1147,7 @@ The quantities V<sub>T</sub> for the thermal voltage (\~25meV @RT) and I<sub>S</
 
 The more serious issue, and classic for the emitter follower, arises in the proviso that the  base-emitter is "on".  Consider the following in which we model the emitter follower with 1k resistors for the emitter resistor and load.  Note that without the transistor, the voltage at the node connecting R1 and R2 would be 1/2 of the supply voltage.  We can operate the emitter follower to this voltage and no further. Below this voltage current flows into the emitter.  When the output reaches this voltage the emitter current is zero. Increasing the input voltage only further reverse biases the diode.
 <p align="center">
-<img src="Images/PNP-EF-R-model6V.jpg" alt="NP follower Rload" width="50%">
+<img src="Images/PNP-EF-R-model6V.jpg" alt="NPN follower Rload" width="50%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 PNP follower with resistive load.
 </p>
@@ -1307,7 +1298,7 @@ Red = sensor, Green = adc inp, turquoise = Cs+ (sar cap).
 
 ### Gate driver and analog signal integrity
 
-Issues that require careful attention in designing the gate drivers, include the fact of the very large capacitance of the SH gate, the role of this gate in collecting charge from the photodectors into the readout CCD register, and then an electrical effect in the rest of the circuit wherein noise from the gate drivers appears on the power rails.
+Issues that require careful attention in designing the gate drivers, include the fact of the very large capacitance of the SH gate, the role of this gate in collecting charge from the photodetectors into the readout CCD register, and then an electrical effect in the rest of the circuit wherein noise from the gate drivers appears on the power rails.
 
 #### Current requirements for driving the gates
 
@@ -1335,7 +1326,7 @@ Blue = V(sh), Green is V(icg), Red = (V(ccb)-4.0492) x 1000, Grey = I(R6)
 Note that the trace for the voltage pulse on the supply side of the gate drivers is scaled times 1,000.  Using this model we confirm that the amplitude of the pulse is well within our power supply noise budget for the analog signal path.
 
 ## Residual Charge Effects and Mitigation
-Now lets take a look at another way in which the gate driver effects performance in the analog section.  The issue we are going to describe now is largely mitigated away by our timing architecture.  However we do provide some level of control, and in any case it is useful to understand something of how this works.
+Now lets take a look at another way in which the gate driver affects performance in the analog section.  The issue we are going to describe now is largely mitigated away by our timing architecture.  However we do provide some level of control, and in any case it is useful to understand something of how this works.
 
 In our earlier discussion of linearity we briefly described the architecture of a simplified notional pixel comprising a photo-detector region and an  element of the analog shift register.  In an approximate sense, we have a three step process; (1) light produces charge in the photo-detector region, (2) pulsing the shift gate moves charge to the shift register, which is then (3) shifted away by clocking the shift register.  But, some charge necessarily remains behind in the photo-detector region.  The quantity depends on material properties, dimensions and temperature and the voltage and duration of the pulse applied to the shift gate.
 
@@ -1374,34 +1365,28 @@ The residual charge floor following a single pulse versus shift gate voltage wit
 </p>
 </p>
 
-So far we see that the first pulse ending the exposure removes most of the charge collected in the photodector leaving a small residual charge.  We know that under dark conditions we eventually see only baseline, i.e. dark noise.  In other words, while the charge collected in the photo-detector region is sufficiently large redistribution under the applied shift gate field is fast.  The self-field evidently helps remove the charge.  But then at small levels of charge we are left with a slower process.  Nonetheless, it is still diffusion under an applied field. We can derive a simple model for that process as follows.
+So far we see that the first pulse ending the exposure removes most of the charge collected in the photodetector leaving a small residual charge.  We know that under dark conditions we eventually see only baseline, i.e. dark noise.  In other words, while the charge collected in the photo-detector region is sufficiently large redistribution under the applied shift gate field is fast.  The self-field evidently helps remove the charge.  But then at small levels of charge we are left with a slower process.  Nonetheless, it is still diffusion under an applied field. We can derive a simple model for that process as follows.
 
-We start with a residual charge $q_0$​. With the next shift gate (SH) pulse, a fraction R of that initial charge is successfully transferred ("Readout") to the analog shift register. The remaining fraction (1−R) stays in the photodetector region.
+We assume shift-gate (SH) drive voltage, pulse duration, inter-pulse period, temperature, and incident light intensity are all constant. We start with a residual charge $q_0$ in the photodetector. With the next SH pulse, a fraction $R$ is transferred ("readout") to the analog shift register, leaving $(1-R)$ behind:
 
-- Charge successfully read out:
-$R⋅q_0​$
+$$\text{Charge read out:}\quad R q_0$$
+$$\text{Charge remaining in pixel:}\quad (1-R) q_0$$
 
-- Residual charge remaining in pixel:
- $(1−R)q_0​$
+Over the next exposure interval $\Delta t$, an additional charge $q_\Delta$ integrates, so before the second readout we have
 
-During the next exposure interval $\Delta t$, a small charge, $q_\Delta$, is integrated.
+$$q(1) = (1-R) q_0 + q_\Delta$$
 
-- Total charge before 2nd readout:
- $q(1)=(1−R)q_0​+q_\Delta​$
+Iterating the retention factor across cycles gives the charge in the well prior to the $N$-th readout:
 
-After readout this will be reduced by (1-R) and so for our N-th readout we have,
+$$q(N-1) = (1-R)^{N-1} q_0 + \sum_{n=0}^{N-2} (1-R)^n q_\Delta$$
 
-- Total Charge before Readout N:
-$q(N-1) = (1-R)^{N-1} q_0 + \Sigma_{n=0}^{N-2} (1-R)^n q_{\Delta}$
+Since $1-R < 1$, the geometric series converges and the readout signal takes the form
 
-Since 1-R is less than 1, we have:
+$$S(N) = R (1-R)^{N-1} (q_0 - q_\Delta) + q_\Delta$$
 
-- Readout at large N:
-$S(N)=R⋅(1−R)^{N−1}(q_0​−q_\Delta)+q_\Delta$
+In practice, besides the single-rate recursion we treated so far, we also need to allow for additional detrapping processes with slower components. As an empirical approximation we add a thermal-like decay factor:
 
-However, this is not quite sufficient. We need to account for multi-rate detrapping.  We can approximate this effect in an empirical way as thermal-like in N.
-
-$$S(N)=R(1−R)^{N−1}(q_0​−q_\Delta​)+q_\Delta{\ }e^{−\gamma(N−1)}$$
+$$S(N) = R (1-R)^{N-1} (q_0 - q_\Delta) + q_\Delta e^{-\gamma(N-1)}$$
 
 Let's see if the model works. We collected data sets as above using a green LED with our 16 bit sensor board and Teensy 4 controller, and varied the number of pulses to the shift gate, each pulse is 4V and 1usec.  The following figure shows the residual carry-over versus the number of pulses to the shift gate for different values of the LED "on" time and different periods of the shift gate.  We fit each of these to our model.  We see that the curves are largely insensitive to the initial intensity and pulse period, R ranges from 0.44 to 0.54 and γ ranges from 0.082 to 0.10.  For these values, the residual charge carry-over signal should fall below dark noise within 20 pulses of the shift gate.
 
