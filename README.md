@@ -27,7 +27,7 @@ Developing and posting serious yet affordable designs with verifiable metrics an
 
 **This README** covers five areas (after this introduction): (1) Performance metrics including linearity, methodology and comparisons to a commercial option and to a back thinned sensor. (2) Repository contents, a high level description of the hardware and software and how to source and work with the hardware, firmware, and Python client software tools. (3) Spectrometer optics and construction of the instrument used for testing. (4) The electrical, firmware and software design, and issues that need to be understood and addressed in designing for a scientific application using a CCD sensor. (5) A more in-depth discussion of CCD operation, residual charge transfer, ADC internals and CCD-ADC interactions, and our techniques for residual charge clearance and virtual buffering.  A user command reference is provided in the appendix.
 
-**Preview of capabilities:** Emission spectrum of a compact fluorescent lamp (CFL) recorded with the radiometric sensor system detailed below (main trace: 0.013 s; inset: 0.039 s). Sharp lines sit on a flat baseline with no discernible blooming or tailing, and the inset resolves the Hg doublet (~577/579 nm) with a clean return to baseline between features.
+**A preview:** Emission spectrum of a compact fluorescent lamp (CFL) recorded with the radiometric sensor system described below (main trace: 0.013 s; inset: 0.039 s). Sharp lines sit on a flat baseline with no discernible blooming or tailing, and the inset resolves the Hg doublet (~577/579 nm) with a clean return to baseline between features.
 
 <div align="center">
       <img src="Images/CFL_Gain4_0.04sec_0.10sec_PLM_CLK4e-07sec_N110.notsatwithinset.jpg" width="50%"><br>
@@ -474,8 +474,6 @@ At this writing, we have received requests and helped scientists working in Euro
 
 One very important way that you can help under-resourced scientists is by clicking the "Sponsor" button at the top of this repo.   The funds go to helping to make more instruments more available to more scientists around the world.
 
-If you would like to sponsor or receive boards, please contact me.
-
 ## <font color="#5a6b7c"> *Permissions, no warranty or guarantee, etc.*</font>
 Permission is hereby granted for you to build and use these boards and codes in your lab and for your personal use.
 Please cite appropriately if you use these in your published work.
@@ -488,7 +486,10 @@ Please contact me if you need/want:
 Pre-assembled boards
 </li>
 <li>
-Customization, advice, etc.
+Advice in building or bringing up your boards
+</li>
+<li>
+Customization
 </li>
 <li>
 Permission for use in a product or other commercial effort
@@ -497,7 +498,7 @@ Permission for use in a product or other commercial effort
 
 And of course, no warranty or guarantee is given whatsoever.  We did our best.
 
-If you have questions, please feel free to contact me.  And, don't forget to click the "Sponsor" button (or contact me directly).
+Please feel to send questions by email.  And, don't forget to click the "Sponsor" button (or contact me directly).
 
 ---
 
