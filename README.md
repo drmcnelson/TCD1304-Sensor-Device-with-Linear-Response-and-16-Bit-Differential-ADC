@@ -716,7 +716,9 @@ The codes have been used with the Fedora Cinnamon Spin, which you can [download 
 
 The command to install the Python environment and libraries used by the codes is as follows (in Fedora, use apt-get or aptitude in Ubuntu):
 
+```bash
     $ sudo dnf install python python-numpy python-scipy python-matplotlib python-pyserial
+```
 
 #### Setting up the Python TCD1304 software
 
@@ -744,13 +746,17 @@ Here is a list of the files provided in the Python directory
 
 You will want to add the directory for the Python and bash scripts to your PATH. You can do this by adding the following line to your .bashrc.  The same command can be run from a terminal session for that one session.  Note the leading ". "
 
+```bash
     $ . pythoncodesdirectory/SetupPATH.sh
-  
+```
+
 Make sure that your sensor controller is connected to your computer with a USB cable, that the cables are connected correctly if you are using the two board implementation, and then turn on the power and wait about 1/2 minute.
 
 Now you can run the controller program.
 
+```bash
     $ TCD1304Controller.py
+```
 
 The controller should open a graphics window.  The desktop will look something like this. (This spectrum is with an early exploratory platform. See the images at the top for actual spectra from the present hardware.)
 
