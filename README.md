@@ -1356,7 +1356,7 @@ Residual charge is reduced with increasing shift gate pulse width and voltage.
 </p>
 </p>
 
-Based on our conceptual model for the pixel we might expect the residual charge floor to follow a "Boltzmann" like curve in the applied voltage.  The next figure shows the floor from the above study versus the voltage of the shift gate pulse.  We see that it does indeed follow a simple exponential in voltage.  Perhaps fortuitously, the coefficient is approximately the well depth and the "rate" constant is about 1V.
+Based on our conceptual model for the pixel we might expect the residual charge floor to follow a "Boltzmann" like curve in the applied voltage.  The next figure shows the floor from the above study versus the voltage of the shift gate pulse.  We see that it does indeed follow a simple exponential in voltage. Drive voltages of 4-5V leave a residual in the range of 6-10 mV or 300-480e<sup>-</sup> which is about 7-12 times dark/read noise.
 
 <p align="center">
 <img src="Images/FloorVsVoltageVolts.jpg" width="65%">
