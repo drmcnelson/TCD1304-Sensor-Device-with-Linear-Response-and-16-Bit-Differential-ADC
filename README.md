@@ -443,14 +443,14 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Sensor Chip Cost and Availability</strong></td>
-      <td>~$34-$44 (Distributors, Digikey, Mouser, etc.)</td>
-      <td>~$1,500–$3,500+(OEM quote only)</td>
+      <td>~\$34-\$44 (Distributors, Digikey, Mouser, etc.)</td>
+      <td>~\$1,500–\$3,500+(OEM quote only)</td>
       <td>TCD1304DG is 30 to 100 times less costly and available through regular parts distributors</td>
     </tr>
     <tr>
       <td><strong>Sensor + Readout Cost</strong></td>
-      <td>~$230 BOM or $475 assembled</td>
-      <td>~$3,500–$18,000+ for sensor + drive/readout/TE electronics</td>
+      <td>~\$230 BOM or \$475 assembled</td>
+      <td>~\$3,500–\$18,000+ for sensor + drive/readout/TE electronics</td>
       <td>TCD1304 with full implementation is 7 to 80 times less expensive</td>
     </tr>
   </tbody>
@@ -536,10 +536,10 @@ The controller is a critical part of the design because of its ability to change
 
 #### Cost and assembly
 
-Component costs are currently <span>$</span>110 for the sensor board and <span>$</span>90 for the controller, or <span>$</span>230 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
+Component costs are currently <span>\$</span>110 for the sensor board and <span>\$</span>90 for the controller, or <span>\$</span>230 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
 
-We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to <span>$</span>290.
-With tariffs our cost per set is now <span>$</span>395 to <span>$</span>475 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
+We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to <span>\$</span>290.
+With tariffs our cost per set is now <span>\$</span>395 to <span>\$</span>475 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
 
 ### Comments on software files and bring up
 
@@ -573,7 +573,7 @@ The software design emphasizes flexible simplicity and performance, again with a
 
 Construction of the spectrometer used for testing the new sensor is described below [(here)](#spectrometer-design-and-construction).
 We use a 1200/mm grating and 200&mu;m entrance slit with a focal length of 2 1/4".
-Total cost of materials for the spectrometer is under <span>$</span>450, including the electronics (this repo), optics and mechanical parts.
+Total cost of materials for the spectrometer is under <span>\$</span>450, including the electronics (this repo), optics and mechanical parts.
 
 
 ### Electronic design
@@ -653,7 +653,7 @@ You can assemble the boards yourself, or if you prefer, please feel free to cont
 If you want to assemble your boards, and this is your first time assembling an SMT board, search for an introduction to DIY SMT assembly, [for example here](https://www.kingfieldpcb.com/essential-tips-for-diy-smt-assembly/).
 
 Here are some notes on how we do assembly.
-We order PCBs from Aivon (formerly AllPCB), JLCPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
+We order PCBs from Aivon (formerly AllPCB), JLCPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>\$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
 
 ### USB connection
 We recommend using a powered USB hub with switches to turn individual USB devices off and on. When you shop for this, make sure it supports high-speed (at least USB2.0) and can supply at least 1A per port.  For example, a powered 7-port USB hub should be able to supply at least 1A x 5V x 7 ports = 35W.  
@@ -826,10 +826,10 @@ For our design, we use a transmission grating rather than a reflecting grating a
 The parts list for the above is:
 
 <ol>
-<li>Grating, 1200 grooves/mm, Thorlabs GT50-12, $250</li>
-<li>200&mu;m entrance slit, DIY-Optics.com, ~$30</li>
-<li>Plano Convex lenses (50mm to 70mm bfl), ebay, ~$20</li>
-<li>SMA905 fitting, Amazon, Digikey, Mouser, Ebay ~$15</li>
+<li>Grating, 1200 grooves/mm, Thorlabs GT50-12, \$250</li>
+<li>200&mu;m entrance slit, DIY-Optics.com, ~\$30</li>
+<li>Plano Convex lenses (50mm to 70mm bfl), ebay, ~\$20</li>
+<li>SMA905 fitting, Amazon, Digikey, Mouser, Ebay ~\$15</li>
 <li>Aluminum plate, OnlineMetals.com or Amazon</li>
 <li>Mounts produced with a 3-d printer</li>
 <li>Opaque black plastic sheets and black PVC tape, Amazon</li>
@@ -1120,7 +1120,7 @@ The following shows a design that appears from time to time in DIY postings.  Th
 </p>
 
 With large values for R<sub>1</sub> and R<sub>2</sub> there is a large parallel resistance that dominates the noise density at the input, v<sub>n</sub> ≈ 0.13 √R<sub>//</sub> [units nV/√Hz] (see "Johnson noise").  This creates a trade-off between bandwidth and precision.
-And with a very large resistance at the input, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about <span>$</span>3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
+And with a very large resistance at the input, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about <span>\$</span>3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
 
 #### Another don't-do circuit
 This is another circuit that shows up in the DIY ecosystem.  It is a basic transistor circuit that can be found in the first chapters of many electronics textbooks.  Intermediate level texts may treat the non-linearities and other limitations of the circuit including those related to trying to use it to drive an analog input.   Here we will try to explain in a simple way why this is not a good idea for a spectrometer.
@@ -1181,7 +1181,7 @@ For 16 bits of accuracy and a 0.5usec sampling window, we need a maximum slew of
 
 Lets consider a 16 bit ADC, with C<sub>L</sub> = 30pf, R<sub>L</sub> = 1K and V<sub>EE</sub> = 3.3V from a low noise LDO rather than the USB power line. Our maximum slew with the emitter follower is 6V/usec.  But,  with a 12 bit ADC 10pf and 2K, the maximum slew would be 10V/usec.  If we go for 10 bits, then we might avoid the roll-off region for slew.  The issue with that is that there is still the non-linearity in the response and the precision is not sufficient for the dynamic range of the detector.
 
-So, the approach with a single transistor follower is marginal at best for these parameters.  There are ways to make it better, but at that point you will have come close to reinventing the opamp.  The cost for a dual ADA4807 which is rail-to-rail, and very linear and has a slew rate of 225V/usec, is only <span>$</span>5.
+So, the approach with a single transistor follower is marginal at best for these parameters.  There are ways to make it better, but at that point you will have come close to reinventing the opamp.  The cost for a dual ADA4807 which is rail-to-rail, and very linear and has a slew rate of 225V/usec, is only <span>\$</span>5.
 <br>
 
 ### Interfacing to an ADC
