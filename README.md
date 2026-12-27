@@ -11,14 +11,14 @@ By [Dr M. C. Nelson](https://github.com/drmcnelson/TCD1304-Sensor-Device-with-Li
 >
 >  For technical assistance including obtaining, building or using your boards, or commercial inquiries, please contact me. I do my best to answer emails as volume allows.
 
-<br>			
+<br>
 
 ## Introduction
 
-This repository provides a well characterized, radiometric linear CCD detector system for scientific spectroscopy and imaging, in open source hardware, firmware and software. The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40e<sup>-</sup>, and deterministic residual charge clearance to below noise (effectively 0 lag).
+This repository provides a well characterized, radiometric linear CCD detector system for scientific spectroscopy and imaging, in open source hardware, firmware and software. The instrument achieves better than commercial grade performance metrics with &lt;0.05% INL to 1.0V, readout noise 40e<sup>&minus;</sup>, and deterministic residual charge clearance to below noise (effectively 0 lag).
 Supporting data are provided here along with a complete set of fab files, source codes, detailed instructions and description of design principles and methodology.
 
-**This update** expands the metrics of the TCD1304 sensor system and measurement methodology relative to the original version. Some of the important results are (a) that the native output swing of the detector is about 1.8V - from its DC level of 2.5V down to one diode drop above ground - with high linearity holding over the larger part of this range and without blooming. (b) stable conversion gain of ~50e<sup>-</sup>/mV with master clock periods from 0.4 to 1&mu;s and (c) read/dark noise 40-42e<sup>-</sup>, (one extra e<sup>-</sup> per &mu;s increase in the pixel clock period). 
+**This update** expands the metrics of the TCD1304 sensor system and measurement methodology relative to the original version. Some of the important results are (a) that the native output swing of the detector is about 1.8V - from its DC level of 2.5V down to one diode drop above ground - with high linearity holding over the larger part of this range and without blooming. (b) stable conversion gain of ~50e<sup>&minus;</sup>/mV with master clock periods from 0.4 to 1&mu;s and (c) read/dark noise 40-42e<sup>&minus;</sup>, (one extra e<sup>&minus;</sup> per &mu;s increase in the pixel clock period). 
 
 **Background:** This offering follows from an effort to delineate and address well known and less well known behaviors of linear CCD detectors and spectrometers, produce a definitive design that addresses all of these issues, and make it publicly available as a GitHub repository.  Our initial design - in achieving some degree of electrical transparency - allowed us to study the sensor from a device physics point of view, which then further informed our electrical design and operation of the device. The present update is the "roll-up" with improvements in operating range and performance metrics.
 
@@ -157,13 +157,13 @@ The following table lists key performance metrics for the radiometric CCD sensor
     </tr>
     <tr>
       <td style="padding: 0.4em 0.75em;">Conversion Gain, med std</td>
-      <td style="padding: 0.4em 0.75em;">48.2 ± 3.1 e<sup>&minus;</sup>/mV</td>
-      <td style="padding: 0.4em 0.75em;">48.0 ± 3.1 e<sup>&minus;</sup>/mV</td>
+      <td style="padding: 0.4em 0.75em;">48.2 &plusmn; 3.1 e<sup>&minus;</sup>/mV</td>
+      <td style="padding: 0.4em 0.75em;">48.0 &plusmn; 3.1 e<sup>&minus;</sup>/mV</td>
     </tr>
     <tr>
       <td style="padding: 0.4em 0.75em;">Read Noise, med std</td>
-      <td style="padding: 0.4em 0.75em;">39.8 ± 2.7 e<sup>&minus;</sup> (std:2.7 e<sup>&minus;</sup>)</td>
-      <td style="padding: 0.4em 0.75em;">42.2 ± 3.0 e<sup>&minus;</sup> (std:3.0 e<sup>&minus;</sup>)</td>
+      <td style="padding: 0.4em 0.75em;">39.8 &plusmn; 2.7 e<sup>&minus;</sup> (std:2.7 e<sup>&minus;</sup>)</td>
+      <td style="padding: 0.4em 0.75em;">42.2 &plusmn; 3.0 e<sup>&minus;</sup> (std:3.0 e<sup>&minus;</sup>)</td>
     </tr>
     <tr>
       <td style="padding: 0.4em 0.75em;">Electrical Noise</td>
@@ -193,17 +193,17 @@ The following two figures show integral nonlinearity (INL) versus voltage refere
 </div>
 <br>
 
-### Detector gain (e<sup>-</sup>/mV) and read noise (e<sup>-</sup>)
+### Detector gain (e<sup>&minus;</sup>/mV) and read noise (e<sup>&minus;</sup>)
 
 #### Methodology - the photon transfer curve
 
-The detector provides a voltage output for each pixel, corresponding to the number of electrons integrated over an exposure time. Sensor performance metrics include the gain factor $K [e^-/V]$ and read noise $\sigma_{e,\text{read}}[e^-]$.  The photon transfer curve takes advantage of the fact that when counting in the shot-noise regime, the variance $\sigma_e^2$ and mean $\mu_e$ obey discrete photon/charge statistics, i.e. $\sigma_e^2 = \mu_e$.  In units of voltage and including an offset for noise, we have
+The detector provides a voltage output for each pixel, corresponding to the number of electrons integrated over an exposure time. Sensor performance metrics include the gain factor <em>K</em> [e<sup>&minus;</sup>/V] and read noise &sigma;<sub>e,read</sub>[e<sup>&minus;</sup>].  The photon transfer curve takes advantage of the fact that when counting in the shot-noise regime, the variance &sigma;<sub>e</sub><sup>2</sup> and mean &mu;<sub>e</sub> obey discrete photon/charge statistics, i.e. &sigma;<sub>e</sub><sup>2</sup> = &mu;<sub>e</sub>.  In units of voltage and including an offset for noise, we have
 
-$$\sigma_v^2 = \sigma_{v,\text{read}}^2 + \mu_v/K$$
+<div align="center">&sigma;<sub>v</sub><sup>2</sup> = &sigma;<sub>v,read</sub><sup>2</sup> + &mu;<sub>v</sub>/<em>K</em></div>
 
-Putting this into practice, we record the output of the sensor N times, over each in a series of exposures or incident intensities, calculate means and variances, and obtain gain $K$ from the slope in the linear region and read-noise $\sigma_{e,\text{read}}$ from the floor.
+Putting this into practice, we record the output of the sensor N times, over each in a series of exposures or incident intensities, calculate means and variances, and obtain gain <em>K</em> from the slope in the linear region and read-noise &sigma;<sub>e,read</sub> from the floor.
 
-For the PTC measurements presented here, the source is a stabilized incandescent lamp operating at about 90mW.  Raw data comprise N frames collected at each of a series in exposure time. Means are calculated for each pixel at each exposure time. Variances are calculated at each exposure after pairwise subtraction.  This was repeated for each of four master clock speed settings, 0.4, 0.6, 0.8 and 1.0 $\mu$s.
+For the PTC measurements presented here, the source is a stabilized incandescent lamp operating at about 90mW.  Raw data comprise N frames collected at each of a series in exposure time. Means are calculated for each pixel at each exposure time. Variances are calculated at each exposure after pairwise subtraction.  This was repeated for each of four master clock speed settings, 0.4, 0.6, 0.8 and 1.0 &mu;s.
 
 <div style="margin-left:2em;margin-right:2em">
 <i>See Janesick, et al,"CCD Charge Collection Efficiency And The Photon Transfer Technique", Proc. SPIE 0570, Solid-State Imaging Arrays, (11 Dec 1985); https://doi.org/10.1117/12.950297</i>
@@ -226,7 +226,7 @@ The second figure shows variance graphed against means. Gain is obtained from th
 
 #### Gain and read noise uniformity
 
-The following show pixel gain and noise uniformity over the detector array as histograms, obtained by application of the above method pixel by pixel. We see tight, nearly symmetrical distributions with gain 48±3 e<sup>-</sup>/mV and read noise 39±3 e<sup>-</sup>.  (Note that the text reports the median of the read noise distribution.)
+The following show pixel gain and noise uniformity over the detector array as histograms, obtained by application of the above method pixel by pixel. We see tight, nearly symmetrical distributions with gain 48&plusmn;3 e<sup>&minus;</sup>/mV and read noise 39&plusmn;3 e<sup>&minus;</sup>.  (Note that the text reports the median of the read noise distribution.)
 
 <div align="center">
       <img src="Images/PTC_Gain2_16.73C_0.052sec_CLK4e-07sec_N810.gain_hist.jpg" width="50%"><br>
@@ -237,7 +237,7 @@ The following show pixel gain and noise uniformity over the detector array as hi
 
 ### Gain and read noise with clock speed
 
-The following table summarizes gain and read noise from pixel histograms and detector medians at four clock periods (MCLK from 0.4 $\mu$s to 1.0 $\mu$s).  Aside we note that the TCD1304 shift register is a four cycle type, the next pixel appears at every fourth cycle of the master clock.
+The following table summarizes gain and read noise from pixel histograms and detector medians at four clock periods (MCLK from 0.4 &mu;s to 1.0 &mu;s).  Aside we note that the TCD1304 shift register is a four cycle type, the next pixel appears at every fourth cycle of the master clock.
 
 In both the pixel and median methods, read noise increases with clock period while gains remain essentially constant. We can therefore infer that the readout noise originates in the sensor, due either to longer dwell time on the sense node and output stage or at each position in the charge shift register. The stability of the gain across clock speeds is consistent with response being insensitive to line shape and the excess slew and rapid settling time built into our AFE and ADC.
 
@@ -257,32 +257,32 @@ In both the pixel and median methods, read noise increases with clock period whi
     <tr>
       <td>0.4</td>
       <td>1.6</td>
-      <td>48.22±3.10</td>
-      <td>39.82±2.72</td>
+      <td>48.22&plusmn;3.10</td>
+      <td>39.82&plusmn;2.72</td>
       <td>48.55</td>
       <td>40.05</td>
     </tr>
     <tr>
       <td>0.6</td>
       <td>2.4</td>
-      <td>47.48±3.33</td>
-      <td>40.10±3.07</td>
+      <td>47.48&plusmn;3.33</td>
+      <td>40.10&plusmn;3.07</td>
       <td>47.88</td>
       <td>40.41</td>
     </tr>
     <tr>
       <td>0.8</td>
       <td>3.2</td>
-      <td>48.09±3.06</td>
-      <td>41.78±2.91</td>
+      <td>48.09&plusmn;3.06</td>
+      <td>41.78&plusmn;2.91</td>
       <td>48.53</td>
       <td>41.99</td>
     </tr>
     <tr>
       <td>1.0</td>
       <td>4.0</td>
-      <td>48.03±3.09</td>
-      <td>42.20±3.00</td>
+      <td>48.03&plusmn;3.09</td>
+      <td>42.20&plusmn;3.00</td>
       <td>48.46</td>
       <td>42.50</td>
     </tr>
@@ -307,18 +307,18 @@ The following figures show spectra for an LED followed immediately by a same len
 </div>
 
   The spacing in time, drive current and voltage of the clearing pulses follow a quantitative model which we describe in the section [Residual Charge Effects and Mitigation](#residual-charge-effects-and-mitigation).
-  
-<p align="center">
+
+<div align="center">
 <img src="Images/ResidualElectronsVsPulses_CLK1.0usec_Period10usec_20_abbreviated.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge (ghosting) as a function of number shift pulses with fit to our model.
 </p>
-</p>
+</div>
 
 
 ### Spectral response
 
-Quantum efficiency for a silicon CCD generally cuts off at ~340 nm due to the glass window and rolls off from above ~600–700 nm to 1100nm as the optical penetration depth $\delta = 1/\alpha$ increases approaching the silicon absorption edge at 1107nm ($\mathrm{QE}(\lambda) \propto 1 - \exp[-\alpha(\lambda) t_{\mathrm{eff}}]$).
+Quantum efficiency for a silicon CCD generally cuts off at ~340 nm due to the glass window and rolls off from above ~600–700 nm to 1100nm as the optical penetration depth &delta; = 1/&alpha; increases approaching the silicon absorption edge at 1107nm (QE(&lambda;) &prop; 1 &minus; exp[&minus;&alpha;(&lambda;) t<sub>eff</sub>]).
 
 Below are (a) the relative spectral response from the TCD1304DG datasheet, (b) representative quantum efficiency curves for backside-illuminated silicon CCDs from Janesick (1987, Fig. 14), and (c) transmittance of an uncoated 0.5 mm borosilicate window (refractiveindex.net). The datasheet curve stops at 400 nm, though usable response extends into the near-UV toward the window cutoff; third-party modifications (window removal or scintillator/lumogen coatings) have been used to reach below 200 nm.
 
@@ -383,32 +383,32 @@ The following table compares performance metrics and other aspects of the new ra
   <tbody>
     <tr>
       <td><strong>Pixel Size, Number</strong></td>
-      <td>7 x 200&mu;m, 3648 pixels</td>
-      <td>14 x 500&mu;m, 2048 </td>
+      <td>7 &times; 200 &mu;m, 3648 pixels</td>
+      <td>14 &times; 500 &mu;m, 2048 </td>
       <td>Better spatial resolution in the TCD1304</td>
     </tr>
     <tr>
       <td><strong>Conversion Gain</strong></td>
-      <td>48.2 e⁻/mV</td>
-      <td>100–250 e⁻/mV </td>
+      <td>48.2 e<sup>&minus;</sup>/mV</td>
+      <td>100–250 e<sup>&minus;</sup>/mV </td>
       <td>Better amplitude precision</td>
     </tr>
     <tr>
       <td><strong>Readout Noise</strong></td>
-      <td>39.8 e⁻ (RT)</td>
-      <td>30 e⁻ (cooled)</td>
+      <td>39.8 e<sup>&minus;</sup> (RT)</td>
+      <td>30 e<sup>&minus;</sup> (cooled)</td>
       <td>Comparable readout noise</td>
     </tr>
     <tr>
       <td><strong>Gain Uniformity (PRNU)</strong></td>
-      <td>±2.5% </td>
-      <td>±3% typical, ±10% max</td>
+      <td>&plusmn;2.5% </td>
+      <td>&plusmn;3% typical, &plusmn;10% max</td>
       <td>Similar gain uniformity</td>
     </tr>
     <tr>
       <td><strong>Core Linearity (INL)</strong></td>
       <td>&lt; 0.05%, to 1.0 V<br> &lt; 0.20% to 1.1 V</td>
-      <td>±3% (typical)</td>
+      <td>&plusmn;3% (typical)</td>
       <td>Ten times better INL in our implementation</td>
     </tr>
     <tr>
@@ -425,8 +425,8 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Ceiling, Full Well</strong></td>
-      <td>~8.5×10⁴ e⁻ (ceiling)</td>
-      <td>~2×10⁵e⁻ (well)</td>
+      <td>~8.5×10<sup>4</sup> e<sup>&minus;</sup> (ceiling)</td>
+      <td>~2×10<sup>5</sup>e<sup>&minus;</sup> (well)</td>
       <td>Mitigated by signal averaging, except where single frame range is important</td>
     </tr>
     <tr>
@@ -443,25 +443,20 @@ The following table compares performance metrics and other aspects of the new ra
     </tr>
     <tr>
       <td><strong>Sensor Chip Cost and Availability</strong></td>
-      <td>~\$34-\$44 (Distributors, Digikey, Mouser, etc.)</td>
-      <td>~\$1,500–\$3,500+(OEM quote only)</td>
+      <td>~&#36;34-&#36;44 (Distributors, Digikey, Mouser, etc.)</td>
+      <td>~&#36;1,500–&#36;3,500+(OEM quote only)</td>
       <td>TCD1304DG is 30 to 100 times less costly and available through regular parts distributors</td>
     </tr>
     <tr>
       <td><strong>Sensor + Readout Cost</strong></td>
-      <td>~\$230 BOM or \$475 assembled</td>
-      <td>~\$3,500–\$18,000+ for sensor + drive/readout/TE electronics</td>
+      <td>~&#36;230 BOM or &#36;475 assembled</td>
+      <td>~&#36;3,500–&#36;18,000+ for sensor + drive/readout/TE electronics</td>
       <td>TCD1304 with full implementation is 7 to 80 times less expensive</td>
     </tr>
   </tbody>
 </table>
 
 ---
-
-
-
-
-
 
 <br>
 
@@ -536,10 +531,10 @@ The controller is a critical part of the design because of its ability to change
 
 #### Cost and assembly
 
-Component costs are currently <span>\$</span>110 for the sensor board and <span>\$</span>90 for the controller, or <span>\$</span>230 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
+Component costs are currently &#36;110 for the sensor board and &#36;90 for the controller, or &#36;230 for the set, plus the time it takes to do the assembly work.  The passives are generally 0603, some are 0402 and two of the ICs are 0.5mm pitch.  It takes us a few hours per board for hand assembly, or about one day per board set.
 
-We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to <span>\$</span>290.
-With tariffs our cost per set is now <span>\$</span>395 to <span>\$</span>475 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
+We recently switched to using a PCBA service for the SMT parts.  Normally this would bring our costs to &#36;290.
+With tariffs our cost per set is now &#36;395 to &#36;475 depending on the clearance agent.  We feel that compared to hand assembly it is still a bargain. 
 
 ### Comments on software files and bring up
 
@@ -573,7 +568,7 @@ The software design emphasizes flexible simplicity and performance, again with a
 
 Construction of the spectrometer used for testing the new sensor is described below [(here)](#spectrometer-design-and-construction).
 We use a 1200/mm grating and 200&mu;m entrance slit with a focal length of 2 1/4".
-Total cost of materials for the spectrometer is under <span>\$</span>450, including the electronics (this repo), optics and mechanical parts.
+Total cost of materials for the spectrometer is under &#36;450, including the electronics (this repo), optics and mechanical parts.
 
 
 ### Electronic design
@@ -599,7 +594,7 @@ The fab files and code provided in this repo, and in the controller repo, plus s
 The complete system comprises a sensor board, controller board, host computer and firmware and software.
 - The **sensor board fab files** are in the [TCD1304 hardware sub-directory](Electrical_Designs/TCD1304_SPI_Rev0.2b).
 - The **controller fab files** can be downloaded from our [repository for the controller](https://github.com/drmcnelson/instrumentation-controller-t4.0-rev3).
-- The **firmware files** are in this repository in [the firmware sub-directory](#firmware).
+- The **firmware files** are in this repository in [the firmware sub-directory](Firmware).
 - The **host client software files** are in this repository in [the Python sub-directory](Python).
 
 The above, plus some cabling and a host computer, should be all you need to build and operate the detector system.  If you get stuck, contact me.
@@ -653,15 +648,15 @@ You can assemble the boards yourself, or if you prefer, please feel free to cont
 If you want to assemble your boards, and this is your first time assembling an SMT board, search for an introduction to DIY SMT assembly, [for example here](https://www.kingfieldpcb.com/essential-tips-for-diy-smt-assembly/).
 
 Here are some notes on how we do assembly.
-We order PCBs from Aivon (formerly AllPCB), JLCPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about <span>\$</span>200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
+We order PCBs from Aivon (formerly AllPCB), JLCPCB, or PCBWay. We usually order parts from Digikey, but we also use Mouser and Newark.  We use Chip Quik no-clean solder paste in a syringe dispenser with fine needle tips that we order separately. And we use a reflow oven that we purchased through ebay for about &#36;200, and sometimes we use a temperature controlled rework heating stage that we purchased through Amazon.
 
 ### USB connection
-We recommend using a powered USB hub with switches to turn individual USB devices off and on. When you shop for this, make sure it supports high-speed (at least USB2.0) and can supply at least 1A per port.  For example, a powered 7-port USB hub should be able to supply at least 1A x 5V x 7 ports = 35W.  
+We recommend using a powered USB hub with switches to turn individual USB devices off and on. When you shop for this, make sure it supports high-speed (at least USB2.0) and can supply at least 1A per port.  For example, a powered 7-port USB hub should be able to supply at least 1 A &times; 5 V &times; 7 ports = 35W.  
 
 ### Loading the firmware
 After the boards are assembled, you will need to install the Teensy board in the controller, and compile and load the code into the Teensy. (If I send you boards, this will already be done). You will most likely want to use the Arduino IDE to program the controller. See here for [instructions to setup the Arduino IDE for Teensy.](https://www.pjrc.com/teensy/td_download.html)   The Teensy needs to be connected by USB to your host computer for this step.
 
-The firmware codes are found in the repo in [the Firmware subdirectory](#firmware).
+The firmware codes are found in the repo in [the Firmware subdirectory](Firmware).
 
 	(In the following, the "261210" in the directory and file name, is the date of this version of the firmware.  If there is a newer version when you read this, use that one.)
 
@@ -704,11 +699,11 @@ With this release, the All-In-One will return to its own repository.  We will be
 
 If you want to customize the firmware, it is recommended that you create a new directory, copy the files to that directory and rename the ino file per the above.
 
-After installing the Arduino IDE and Teensy package, you should be able to double click on you new .ino file to start an IDE session, or start the IDE and navigate to the directory and open the file.  
+After installing the Arduino IDE and Teensy package, you should be able to double click on your new .ino file to start an IDE session, or start the IDE and navigate to the directory and open the file.  
 
 ### Setting up and running the Python codes
 
-Python codes and Bash scripts for operating the TCD1304DG sensor and working with the data, all under Linux, are provided in the repo under the [Python subdirectory](#python).
+Python codes and Bash scripts for operating the TCD1304DG sensor and working with the data, all under Linux, are provided in the repo under the [Python subdirectory](Python).
 
 The codes have been used with the Fedora Cinnamon Spin, which you can [download from here](https://fedoraproject.org/spins/cinnamon).   This uses xorg rather than Wayland, the desktop is Win7-like and it is easy to work with terminal windows. We have also done some preliminary testing in Ubuntu.
 
@@ -772,7 +767,7 @@ Notice that in the console window, we have a prompt.  This is the command line i
        tcd1304cli> read <n frames> <exposure> <frame interval>
        tcd1304cli> trigger <n frames> <exposure> <frame interval>
 
-These commands collect a set of frames with the specified exposure and frame interval, controlled in entirety from the FlexPWM.  The shortest exposure is around 10usec, depending on the master clock setting.  The frame interval has allow time for readout and transfer to the host. Readout runs after exposure. After readout completes, the FlexPWM runs an idle state that keeps the detector free of residual charge and stabilizes the ADC and voltage reference (against transients at the start of the next read).  The times are entered in seconds.  The metrics listed at the top of the document were obtained in this mode.
+These commands collect a set of frames with the specified exposure and frame interval, controlled in entirety from the FlexPWM.  The shortest exposure is around 10usec, depending on the master clock setting.  The frame interval has to allow time for readout and transfer to the host. Readout runs after exposure. After readout completes, the FlexPWM runs an idle state that keeps the detector free of residual charge and stabilizes the ADC and voltage reference (against transients at the start of the next read).  The times are entered in seconds.  The metrics listed at the top of the document were obtained in this mode.
 
 We retain an early form of the read command for back-to-back exposures.  These are run from the PIT (program interval timer) and an ISR.  The readout is launched by the ISR and runs during the next exposure. The shortest exposure for back to back exposures is therefore about 8msecs.  The readout uses the FlexPWM, but the exposure timing is entirely in the PIT.
 
@@ -791,7 +786,7 @@ The trigger input can be configured as follows, where \<option\> can be any of r
 
 Data frames can be added using **add all** which sums all of the data into one frame, or **add all after n** which sums all the frames after the first "n" frames, or **add ensemble(s)** which sums the data at each index in the frame set.  After adding the frames, you can use **save** as above, or collect more data and add again.  (See the next section "On Linearity and Reproducibility...")
 
-Following is an example that shows the data produced with a single frame at low intensity compared to that produced by adding 100 frames collected at the same signal intensity.  The signal to noise ratio increases by a factor of 10 as expected (√N).  Aside, being able to add data frames and obtain meaningful data is possible only when your instrument is linear.  We will discuss this in further detail in the next section.
+Following is an example that shows the data produced with a single frame at low intensity compared to that produced by adding 100 frames collected at the same signal intensity.  The signal to noise ratio increases by a factor of 10 as expected (&radic;<em>N</em>).  Aside, being able to add data frames and obtain meaningful data is possible only when your instrument is linear.  We will discuss this in further detail in the next section.
 
 <p align="center">
 <img src="Images/fluorescent_signalaveraging_N1_N100_annotated.jpg" width="60%">
@@ -832,10 +827,10 @@ For our design, we use a transmission grating rather than a reflecting grating a
 The parts list for the above is:
 
 <ol>
-<li>Grating, 1200 grooves/mm, Thorlabs GT50-12, \$250</li>
-<li>200&mu;m entrance slit, DIY-Optics.com, ~\$30</li>
-<li>Plano Convex lenses (50mm to 70mm bfl), ebay, ~\$20</li>
-<li>SMA905 fitting, Amazon, Digikey, Mouser, Ebay ~\$15</li>
+<li>Grating, 1200 grooves/mm, Thorlabs GT50-12, &#36;250</li>
+<li>200&mu;m entrance slit, DIY-Optics.com, ~&#36;30</li>
+<li>Plano Convex lenses (50mm to 70mm bfl), ebay, ~&#36;20</li>
+<li>SMA905 fitting, Amazon, Digikey, Mouser, Ebay ~&#36;15</li>
 <li>Aluminum plate, OnlineMetals.com or Amazon</li>
 <li>Mounts produced with a 3-d printer</li>
 <li>Opaque black plastic sheets and black PVC tape, Amazon</li>
@@ -863,7 +858,7 @@ wherein the ratio of spectral resolution δλ to range Δλ, is equal to that of
 The optical magnification contains a factor for the geometry multiplying the ratio of the two focal lengths,
 
 <p align="center">
-M = (cos(θ<sub>in</sub>)/cos(θ<sub>out</sub>)) x (L<sub>F</sub>/L<sub>C</sub>)
+M = (cos(θ<sub>in</sub>)/cos(θ<sub>out</sub>)) &times; (L<sub>F</sub>/L<sub>C</sub>)
 </p>
 
 For a CCD detector, we have a fixed number of pixels N<sub>pixels</sub> with which to sample our spectra.  Quite obviously it serves little use to have a peak of width δλ occupying less than a few pixels.  In practice a good choice is 5 pixels.  Therefore we want that
@@ -910,7 +905,7 @@ G Δλ = cos(θ<sub>out</sub>) L<sub>D</sub>/L<sub>F</sub>
 <p style="margin-left:2em;margin-right:2em">
 Example:<br>
   
-We want a range of 364.8nm.  Therefore the right focusing lens will have a focal length L<sub>F</sub> = 1 x 30mm/(1200 l/mm x 364.8nm) ≈ 68mm.
+We want a range of 364.8nm.  Therefore the right focusing lens will have a focal length L<sub>F</sub> = 1 &times; 30 mm/(1200 l/mm &times; 364.8nm) ≈ 68mm.
 </p>
 
 The spectral resolution is a function of the geometry, the size of aperture, and the focal length of the input (collimating) lens,
@@ -922,10 +917,10 @@ G δλ = cos(θ<sub>in</sub>) w<sub>slit</sub> / L<sub>C</sub>
 <p style="margin-left:2em;margin-right:2em">
 Example:<br>
   
-We want a spectral resolution of 0.5nm with a 50um slit.  Therefore the right collimating lens will have a focal length L<sub>C</sub> = 50um x 0.8/(1200 l/mm x 0.5nm) ≈ 66mm.
+We want a spectral resolution of 0.5nm with a 50um slit.  Therefore the right collimating lens will have a focal length L<sub>C</sub> = 50um &times; 0.8/(1200 l/mm &times; 0.5nm) ≈ 66mm.
 </p>
 
-Notice that our angles and focal lengths agree with our expected magnification factor, (0.8/1) x (68/66) = 0.82
+Notice that our angles and focal lengths agree with our expected magnification factor, (0.8/1) &times; (68/66) = 0.82
 
 #### Diffraction limit
 
@@ -945,7 +940,7 @@ That completes the design, for our purposes.
 
 #### Construction
 
-After settling on the parameters and digging through our box of lenses and gratings and aluminum plate, and perhaps ordering a few thing from ebay or Thorlabs, it is time to build the spectrometer.  We start with our Al plate and draw two lines intersecting at the selected angle for the incoming and outgoing optical axes.  The vertex is where the grating will be mounted.  Then holes are drilled to mount the lenses, each at about 20 to 30 mm from that vertex to leave space for the grating housing.  We 3-d printed the mounts for the grating and lenses.  Then, mounting one lens at a time, we use a flash light to find the location of the focus of each lens along its line. That is where the aperture and sensor will be located. Note that the sensor is actually 0.7mm behind the face of its window.  We drill the remaining mounting holes, install everything, apply black tape to dampen stray reflections, and connect the cables to the sensor. We tweak the location of the sensor while monitoring the spectrum with the software with a fluorescent lamp as input.  Now we cover the instrument with a non reflective case, save a fluorescent spectrum and calculate the coefficients to convert pixel number to wavelength and load them into the instrument (see the firmware command "coefficients").
+After settling on the parameters and digging through our box of lenses and gratings and aluminum plate, and perhaps ordering a few things from ebay or Thorlabs, it is time to build the spectrometer.  We start with our Al plate and draw two lines intersecting at the selected angle for the incoming and outgoing optical axes.  The vertex is where the grating will be mounted.  Then holes are drilled to mount the lenses, each at about 20 to 30 mm from that vertex to leave space for the grating housing.  We 3-d printed the mounts for the grating and lenses.  Then, mounting one lens at a time, we use a flash light to find the location of the focus of each lens along its line. That is where the aperture and sensor will be located. Note that the sensor is actually 0.7mm behind the face of its window.  We drill the remaining mounting holes, install everything, apply black tape to dampen stray reflections, and connect the cables to the sensor. We tweak the location of the sensor while monitoring the spectrum with the software with a fluorescent lamp as input.  Now we cover the instrument with a non reflective case, save a fluorescent spectrum and calculate the coefficients to convert pixel number to wavelength and load them into the instrument (see the firmware command "coefficients").
 
 
 <br>
@@ -958,12 +953,12 @@ The basic function of a CCD sensor is that it records a discrete pattern of ligh
 
 The following is a simplified circuit model for a linear CCD.  We show an array of pixels each comprising a photodiode and capacitor connected by a switch to one element of an analog shift register. In this example each element of the shift register has two gates which are used to shuttle charge packets along the register.
 
-<p align="center">
+<div align="center">
 <img src="Images/Device_simplified_single_channel.jpg" alt="CCD Readout" width="55%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 (From an archived application note, Toshiba)
 </p>
-</p>
+</div>
 
 The following shows a simplified structure for a single pixel, pink indicates N doping. It is somewhat reminiscent of an FET.  Charge accumulates in the photodiode.  Applying a positive voltage to the shift gate (SH) opens a channel and biases the shift register to "shift" charge from the photodiode into the adjacent bucket in the analog shift (readout) register.  The electrode labeled φ corresponds to one of the gates that move charge along the readout register.
 
@@ -977,7 +972,7 @@ After pulsing the shift gates (all together) and moving charge from each of the 
 <img src="Images/ccdclockedreadout.jpg" alt="CCD Readout" width="70%">
 </p>
 
-What make this situation different from other electrical design tasks, is the possibility of a valid signal spanning as little as one pixel.  To digitize the full range of signals that can be produced, the circuit and ADC together, have to settle to within 1 LSB within the time afforded by the sampling window of the ADC.  The sampling window is usually about 1/2 of the period of the sampling clock.  So, our circuit must be able to respond and settle on a time scale that is 2 x n-bits x ln(2) times faster than the sampling clock.  For a 16 bit digitizer runnning at 1MSPS, we need to slew full scale and settle in 50 nsec.
+What make this situation different from other electrical design tasks, is the possibility of a valid signal spanning as little as one pixel.  To digitize the full range of signals that can be produced, the circuit and ADC together, have to settle to within 1 LSB within the time afforded by the sampling window of the ADC.  The sampling window is usually about 1/2 of the period of the sampling clock.  So, our circuit must be able to respond and settle on a time scale that is 2 &times; <em>n</em>-bits &times; ln(2) times faster than the sampling clock.  For a 16 bit digitizer running at 1MSPS, we need to slew full scale and settle in 50 nsec.
 
 But this is only part of the challenge.  In addition to the signal characteristics, we also have to be concerned with adequately driving the gates while avoiding effects such as push-through; that is where the strong pulses needed to drive the gates in the sensor generate transients on the power bus and ground which then disturb the ADC.
 
@@ -998,21 +993,21 @@ We start with characteristics of the TCD1304DG and then proceed through signal c
 The TCD1304DG datasheet can be downloaded [here](https://toshiba.semicon-storage.com/us/semiconductor/product/linear-image-sensors/detail.TCD1304DG.html).
 The device architecture is shown in the following figure found on page 2 and labeled "Circuit Diagram".  We see a photodiode array, shift gate (SH), integration clear gate (ICG), CCD analog shift register and signal output buffer (OS), with pins SH, ICG, master clock ΦM, and OS plus power and ground.
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304_internaldiagram.jpg" alt="TCD1304 internal diagram" width="60%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 TCD1304DG "circuit diagram", from page 2 of the datasheet.
 </p>
-</p>
+</div>
 
 #### Timing diagrams
 Operation of the device is shown in the following timing diagrams which can be found on pages 6 and 7,
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304DG_TimingDiagrams.jpg" alt="TCD1304 internal diagram" width="90%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 TCD1304DG timing diagrams, (a) coherent shutter and exposure, (b) "electronic shutter function", from page 6 and 7 of the datasheet.
 </p>
-</p>
+</div>
 
 As depicted, exposure begins and ends on the trailing end of pulses asserted on the SH pin, readout begins following assertion of SH and ICG together, and thereafter, data is clocked out at 1 pixel per four cycles of the master clock ΦM.
 
@@ -1022,12 +1017,12 @@ A table of capacitances for these pins is found on page 5. Without going into th
 
 We discuss how to drive the gates, and in particular the shift gate [here](#gate-driver-and-analog-signal-integrity).  The present discussion focuses on the analog signal conditioning part of the design.
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304_gatecapacitance.jpg" alt="TCD1304 internal diagram" width="80%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 TCD1304DG "gate capacitance", from page 5 of the datasheet.
 </p>
-</p>
+</div>
 
 #### Output characteristics per the datasheet
 
@@ -1043,13 +1038,13 @@ In fact, V<sub>SAT</sub> actually runs to 1.8V and the limit is not saturation i
 #### TCD1304DG noise (actual)
 The TCD1304DG datasheet reports dark noise as 2mV (typ, max 5mv) with 10 ms exposure. The following shows our measurement of the dark noise as a function of exposure time using our 16 bit sensor board.  As expected, dark noise is linear in exposure time. But there appears to be a floor for dark noise at about 0.6mV, which it approaches for exposure times less than 20ms. 
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304_noise.jpg" alt="TCD1304 noise" width="50%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Dark noise vs exposure time in the new sensor device.
 (Electrical noise with sensor removed is ~14uV)
 </p>
-</p>
+</div>
 
 Removing the chip from the board, the electrical noise is about 14uV. So it seems that the dark noise signal at 0.6mV really does originate in the sensor chip.
 
@@ -1105,7 +1100,7 @@ As we saw in the preceding section we have to be cognizant of gain and headroom 
 </p>
 
 #### Single ended signal conditioning
-The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225V/&mu;s, input noise 3.1nV/√Hz, 0.1pA/√Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with reasonably good noise performance, more than sufficient for 12 bit systems such as our "all-in-one".
+The following shows a reasonable approach for a simple shift, flip and amplify while accommodating the wide variation in output impedance of the sensor.  We use a dual OPAMP, the ADA4807-2, slew 225V/&mu;s, input noise 3.1nV/&radic;Hz, 0.1pA/&radic;Hz, and input capacitance 1pf. The first unit is configured as a voltage follower to take care of the large variation in source impedance and the second is setup as an inverting amplifier with offset.  This gives us reproducible gain and it provides linear response with reasonably good noise performance, more than sufficient for 12 bit systems such as our "all-in-one".
 
 <p align="center">
 <img src="Images/CCD_input_sketch.jpg" alt="CCD signal conditioning" width="80%">
@@ -1125,22 +1120,22 @@ The following shows a design that appears from time to time in DIY postings.  Th
 <img src="Images/CCD_singleopamp_problems.jpg" alt="CCD signal conditioning" width="50%">
 </p>
 
-With large values for R<sub>1</sub> and R<sub>2</sub> there is a large parallel resistance that dominates the noise density at the input, v<sub>n</sub> ≈ 0.13 √R<sub>//</sub> [units nV/√Hz] (see "Johnson noise").  This creates a trade-off between bandwidth and precision.
-And with a very large resistance at the input, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about <span>\$</span>3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
+With large values for R<sub>1</sub> and R<sub>2</sub> there is a large parallel resistance that dominates the noise density at the input, v<sub>n</sub> ≈ 0.13 &radic;R<sub>//</sub> [units nV/&radic;Hz] (see "Johnson noise").  This creates a trade-off between bandwidth and precision.
+And with a very large resistance at the input, the pole formed with the input capacitance of the OPAMP at f<sub>p</sub> = 1/(2πR<sub>2</sub>C<sub>inp</sub>) moves to lower frequency and can be within the bandwidth needed for readout.  The amplifier may be unstable and the data unreliable.  All of this is for a net savings of about &#36;3 for leaving out the voltage-follower.  If you need to report spectra with reproducible intensities, it might be best to avoid devices that take this approach.
 
 #### Another don't-do circuit
 This is another circuit that shows up in the DIY ecosystem.  It is a basic transistor circuit that can be found in the first chapters of many electronics textbooks.  Intermediate level texts may treat the non-linearities and other limitations of the circuit including those related to trying to use it to drive an analog input.   Here we will try to explain in a simple way why this is not a good idea for a spectrometer.
 
 The following shows the bare emitter follower in two flavors, on the left with a PNP transistor and on the right with an NPN.  Notice the output is taken at the emitter.
-<p align="center">
+<div align="center">
 <img src="Images/BJT_followers_white.jpg" alt="CCD signal conditioning" width="40%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 PNP and NPN followers.
 </p>
-</p>
+</div>
 Provided conditions are such that the base-emitter diode is "on", the output can be thought of as being maintained at one diode drop above (below) the input,
 <p align="center">
-V<sub>out</sub> = V<sub>in</sub> +/- V<sub>BE</sub>
+<em>V</em><sub>out</sub> = <em>V</em><sub>in</sub> &plusmn; <em>V</em><sub>BE</sub>
 </p>
 where V<sub>BE</sub> is the base-emitter voltage.  The basic non-linearity is that V<sub>BE</sub> is not a constant, but is instead a function of emitter current and temperature
 <p align="center">
@@ -1148,46 +1143,46 @@ V<sub>BE</sub> = V<sub>T</sub>ln(I<sub>E</sub>/I<sub>S</sub>)
 </p>
 and the emitter current I<sub>E</sub> varies with the output voltage,
 <p align="center">
-I<sub>E</sub> = (V<sub>EE</sub> - V<sub>out</sub>)/R<sub>E</sub>
+<em>I<sub>E</sub></em> = (<em>V<sub>EE</sub></em> &minus; <em>V</em><sub>out</sub>)/<em>R<sub>E</sub></em>
 </p>
-The quantities V<sub>T</sub> for the thermal voltage (\~25meV @RT) and I<sub>S</sub> for the saturation current (10<sup>-15</sup>-10<sup>-12</sup>A), are both temperature dependent.  All of this comes to about 1-2\% variation in gain, if not for the next issue.<br>
+The quantities V<sub>T</sub> for the thermal voltage (~25 meV @RT) and I<sub>S</sub> for the saturation current (10<sup>-15</sup>-10<sup>-12</sup>A), are both temperature dependent.  All of this comes to about 1&ndash;2% variation in gain, if not for the next issue.<br>
 
 The more serious issue, and classic for the emitter follower, arises in the proviso that the  base-emitter is "on".  Consider the following in which we model the emitter follower with 1k resistors for the emitter resistor and load.  Note that without the transistor, the voltage at the node connecting R1 and R2 would be 1/2 of the supply voltage.  We can operate the emitter follower to this voltage and no further. Below this voltage current flows into the emitter.  When the output reaches this voltage the emitter current is zero. Increasing the input voltage only further reverse biases the diode.
-<p align="center">
+<div align="center">
 <img src="Images/PNP-EF-R-model6V.jpg" alt="NPN follower Rload" width="50%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 PNP follower with resistive load.
 </p>
-</p>
+</div>
 
 The situation is a little more complicated with a reactive component, c.f. a capacitor, in the load and more so with the switched capacitor input of an ADC. Typical behaviors are summarized in the following.
 
-<p align="center">
+<div align="center">
 <img src="Images/BJT_followers_Cload_Switched_Curves_white.jpg" alt="PNP and NPN with switched capacitor" width="50%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 PNP and NPN followers driving the ADC sampling capacitor.
 </p>
-</p>
+</div>
 
 The PNP(NPN) works very well as a current sink(source), i.e. for the falling(rising) side of the waveform.  On the other side, the maximum slew rate is current limited.  Provided the current required ΔV/R<sub>L</sub> is less than the quiescent emitter current, the maximum slew rate in this part of the response is
 
 <p align="center">
-(dV/dt)<sub>max</sub> = I<sub>E</sub>/C<sub>L</sub> = (V<sub>EE</sub> - V<sub>out</sub>)/R<sub>E</sub>C<sub>L</sub>
+(dV/dt)<sub>max</sub> = I<sub>E</sub>/C<sub>L</sub> = (<em>V<sub>EE</sub></em> &minus; <em>V</em><sub>out</sub>)/<em>R<sub>E</sub>C<sub>L</sub></em>
 </p>
 
 For larger ΔV/R<sub>L</sub>, the slew rate drops further to
 
 <p align="center">
-(dV/dt)<sub>max</sub> = (V<sub>EE</sub> - V<sub>out</sub>)/(R<sub>E</sub>+R<sub>L</sub>)C<sub>L</sub>
+(dV/dt)<sub>max</sub> = (<em>V<sub>EE</sub></em> &minus; <em>V</em><sub>out</sub>)/(<em>R<sub>E</sub></em>+<em>R<sub>L</sub></em>)<em>C<sub>L</sub></em>
 </p>
 
 Recall that accuracy in an ADC depends on the sampling capacitor being able to reach the input voltage before the end of the sampling window in time.  It is therefore easy to see that current limited slew is something that needs to be considered carefully.  Let's consider some examples.
 
-For 16 bits of accuracy and a 0.5usec sampling window, we need a maximum slew of at least 16 x ln(2) x 0.6V/0.5usec =  14V/usec (or 10V/usec for 12 bits).  In practice we should use a circuit with a significantly larger maximum slew to avoid the roll-off region.
+For 16 bits of accuracy and a 0.5usec sampling window, we need a maximum slew of at least 16 &times; ln(2) &times; 0.6V/0.5usec =  14V/usec (or 10V/usec for 12 bits).  In practice we should use a circuit with a significantly larger maximum slew to avoid the roll-off region.
 
 Lets consider a 16 bit ADC, with C<sub>L</sub> = 30pf, R<sub>L</sub> = 1K and V<sub>EE</sub> = 3.3V from a low noise LDO rather than the USB power line. Our maximum slew with the emitter follower is 6V/usec.  But,  with a 12 bit ADC 10pf and 2K, the maximum slew would be 10V/usec.  If we go for 10 bits, then we might avoid the roll-off region for slew.  The issue with that is that there is still the non-linearity in the response and the precision is not sufficient for the dynamic range of the detector.
 
-So, the approach with a single transistor follower is marginal at best for these parameters.  There are ways to make it better, but at that point you will have come close to reinventing the opamp.  The cost for a dual ADA4807 which is rail-to-rail, and very linear and has a slew rate of 225V/usec, is only <span>\$</span>5.
+So, the approach with a single transistor follower is marginal at best for these parameters.  There are ways to make it better, but at that point you will have come close to reinventing the opamp.  The cost for a dual ADA4807 which is rail-to-rail, and very linear and has a slew rate of 225V/usec, is only &#36;5.
 <br>
 
 ### Interfacing to an ADC
@@ -1202,20 +1197,20 @@ The SAR architecture comprises a sample and hold (S-H) circuit followed by a com
 
 We implement this in a SPICE model as follows. For purposes of illustration, we include an ideal voltage source as the input.  C1 is the sampling capacitor, S1 is the switch that connects C1 to the input, and S1 is controlled by the clock V1.  When S1 opens, the voltage on C1 is converted to a digital representation by the SAR engine.  The time during which S1 is closed, is called the sampling window.
 (Values for the internal resistance (Ron) and capacitance (C1) for a given ADC are usually available in its datasheet.)
-<p align="center">
+<div align="center">
 <img src="Images/Sampling_ADC_Bare_circuit.jpg" width="75%"><br>
 <img src="Images/Sampling_ADC_Bare_traces.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 ADC model with ideal voltage source.<br> Green = input, blue = sampling capacitor, grey = sampling window.
 </p>
-</p>
+</div>
 
 #### Factors affecting precision
 For n bits of precision and full scale range Vfs, the voltage on C1 at the end of the sampling window has to be within 1 part in 2<sup>n</sup> of Vfs.
 The input always has some series resistance, in this case Ron.
-Therefore the sampling window has to be at least as long as n x ln(2) x Ron x C1.  
+Therefore the sampling window has to be at least as long as n &times; ln(2) &times; Ron &times; C1.  
 
-Voltage noise of a capacitor is <i>v<sub>c</sub></i> = √(kT/C). 
+Voltage noise of a capacitor is <i>v<sub>c</sub></i> = &radic;(kT/C). 
 For n bits of precision, we need <i>v<sub>c</sub></i> &lt; Vfs/2<sup>n</sup>.
 The 30 pF sampling cap shown in the model produces about 11&mu;V of noise and if Vref = 4.096V, then 1 part in 2<sup>16</sup> is 62.5&mu;V
 
@@ -1224,15 +1219,15 @@ When you select an ADC, make sure to look for these parameters in the table of e
 #### ADC kickback
 Kickback describes what happens when the switch closes to connect the input to the driving circuit.
 
-In the following we drive the S-H from a voltage follower instead of the ideal voltage source.  Now when S1 opens or closes we see spikes (circled) on both voltages and in the current through R1. This is the famous ***"<u>ADC kickback</u>"***. It arises in the current needed by C1 with the sudden change in voltage when the switch closes.
+In the following we drive the S-H from a voltage follower instead of the ideal voltage source.  Now when S1 opens or closes we see spikes (circled) on both voltages and in the current through R1. This is the famous "**ADC kickback**". It arises in the current needed by C1 with the sudden change in voltage when the switch closes.
 
-<p align="center">
+<div align="center">
 <img src="Images/Sampling_ADC_circuit.jpg" width="75%"><br>
 <img src="Images/Sampling_ADC_traces_circled.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 ADC model driven by OPAMP follower.<br> Green = out, blue = sar cap, grey = sampling window, red = current through R1.
 </p>
-</p>
+</div>
  
 #### Charge reservoir as solution for kickback
 In the often recommended solution for kickback, we provide a charge reservoir in the form of a capacitor in front of the input to the switched capacitor network, as in the following illustration.  Now, when the switch closes, current flows from the charge reservoir, which is replenished on a somewhat slower time scale by the driver (the opamp).
@@ -1243,14 +1238,14 @@ In the often recommended solution for kickback, we provide a charge reservoir in
 
 The following shows the implementation of this scheme in our SPICE model. A cap C2 is added in front of the ADC to act as the charge reservoir for C1.  We see in the traces that charge for C1 now comes from C2 and the voltage on C2 is managed by a much smaller current through R1.  There is no discernible kickback in V(out) nor in the current through R1.
 
-<p align="center">
+<div align="center">
 <img src="Images/Sampling_ADC_RC_circuit.jpg" width="75%">
 <br>
 <img src="Images/Sampling_ADC_RC_traces.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 ADC model with recommended driver, charge reservoir C2.<br> Green = out, turquoise = adc in, blue = sar cap, grey = sampling window, red = current through R1, orange = current through C2.
 </p>
-</p>
+</div>
 
 The charge reservoir and series resistor together look like a low pass filter, but the components are chosen a little differently.
 C2 needs to be large compared to C1 and R1 needs to be tuned between the current capacity of the OPAMP and allowing C2 to track the input. We make extensive use of SPICE modeling to check designs for response and precision.
@@ -1261,20 +1256,20 @@ You may recall our discussion about dV/dt and sharp spectra lines near the top o
 
 Notice that we now have a large current through R1 coincident with the leading and trailing edge of the pulse.  The current through C2 is as before.  So, large dV/dt meets cap serving as charge reservoir and produces a new kind of kickback.
 
-<p align="center">
+<div align="center">
 <img src="Images/Sampling_RC_dvdt_effect.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Effect of dV/dt in charge reservoir.<br> Green = out, turquoise = sar cap, blue = sar cap, grey = sampling window, maroon = current through C2, red = current through R1.
 </p>
-</p>
+</div>
 
 The following shows a method for mitigating the new kickback.  We simply slow the pulse a little bit with a low pass filter in the feedback loop.  This has to be tuned somewhat to put the current within the capabilities of the OPAMP but still allow C2 to recover fast enough to meet the design requirements for precision.  We are able to get 18 bit precision in models. Real spectra are less demanding and our precision spec is 16 bits.
 
-<p align="center">
+<div align="center">
 <img src="Images/Sampling_RC_dvdt_mitigated.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 </p>
-</p>
+</div>
 <br>
  
 ### SPICE model for the 16-bit analog front-end and ADC Input
@@ -1285,23 +1280,23 @@ The following show our [SPICE model for our analog signal path and ADC input](SP
 This the circuit used in the 16 bit sensor board.
 For purposes of "worst case" modeling, we setup the input signal as a short pulse. Calculating and then hand tuning the values for the passives in the charge reservoir system and the FDA feedback loop, we are able to manage the kickback while still achieving convergence to better than 1 part in 16 bits.
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304DifferentialBuffer.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 SPICE model for the 16 bit sensor board, analog section.
 <br>
 Red = sensor, Green = adc inp, turquoise = Cs+ (sar cap), blue = current through R11.
 </p>
-</p>
+</div>
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304DifferentialBuffer_closeup.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Convergence of V(Cs+) to input voltage for the 16 bit sensor board.
 <br>
 Red = sensor, Green = adc inp, turquoise = Cs+ (sar cap).
 </p>
-</p>
+</div>
 
 ### Gate driver and analog signal integrity
 
@@ -1309,7 +1304,7 @@ Issues that require careful attention in designing the gate drivers, include the
 
 #### Current requirements for driving the gates
 
-Recalling the table at the top of the discussion on electrical design, we saw that the shift pin has a capacitance of 600pF.  As we will see in a moment, the shift pulse needs to be driven with a rise time that is short compared to the duration of the shift pulse, generally a factor of 20 can be appropriate.   This means that for a 1 usec shift pulse, we need at least 4V x 600 pf/ 50 nsec = 48mA.
+Recalling the table at the top of the discussion on electrical design, we saw that the shift pin has a capacitance of 600pF.  As we will see in a moment, the shift pulse needs to be driven with a rise time that is short compared to the duration of the shift pulse, generally a factor of 20 can be appropriate.   This means that for a 1 usec shift pulse, we need at least 4V &times; 600 pf/ 50 nsec = 48mA.
 
 A suitable way to drive the gate would look like the following.  We use a SN74LVC1T45 and an 82ohm series resistor.
 
@@ -1321,14 +1316,14 @@ A suitable way to drive the gate would look like the following.  We use a SN74LV
 #### Mitigating noise generated on the power rails
 The following shows a SPICE model for the gate drivers. These generate a pulse on their power rails, so we power these from a separate voltage regulator.  The model includes a current limited supply for the LDO with inductor, in place of the filtered current limited 5V supply on the actual board.
 
-<p align="center">
+<div align="center">
 <img src="Images/GateDriversPowerRail_10uf_x1000.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Gate drivers and pulse generation on the power rails.
 <br>
-Blue = V(sh), Green is V(icg), Red = (V(ccb)-4.0492) x 1000, Grey = I(R6)
+Blue = V(sh), Green is V(icg), Red = (V(ccb)-4.0492) &times; 1000, Grey = I(R6)
 </p>
-</p>
+</div>
 
 Note that the trace for the voltage pulse on the supply side of the gate drivers is scaled times 1,000.  Using this model we confirm that the amplitude of the pulse is well within our power supply noise budget for the analog signal path.
 
@@ -1337,81 +1332,93 @@ Now lets take a look at another way in which the gate driver affects performance
 
 In our earlier discussion of linearity we briefly described the architecture of a simplified notional pixel comprising a photo-detector region and an  element of the analog shift register.  In an approximate sense, we have a three step process; (1) light produces charge in the photo-detector region, (2) pulsing the shift gate moves charge to the shift register, which is then (3) shifted away by clocking the shift register.  But, some charge necessarily remains behind in the photo-detector region.  The quantity depends on material properties, dimensions and temperature and the voltage and duration of the pulse applied to the shift gate.
 
-<p align="center">
+<div align="center">
 <img src="Images/DeviceInternals_shiftout.gif" width="60%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Charge collected in the photodetector region is moved to the analog shift register by applying a voltage pulse to the shift gate.
 </p>
-</p>
+</div>
 
 Let's see at what this effect can look like in practice.  The following figure is collected with a timing generator coded into a second Teensy board.  We use this second board to generate a frame trigger for our spectrometer with the LED turned on for every other frame.  For these data we use the spectrometer design described above with our 16 bit board and Teensy 4.0 controller,  These are 20 msec exposures with the shift gate driven at 4V for 1 usec for one pulse per frame.  Whether the LED is on for 17 msec or 4msec, we obtain a similar residual charge in the frame after the LED is off.  In other words, for both exposure levels, the first pulse on the shift gate removes the majority of the charge collected in the photo-detector and leaves us with a similar level of residual charge for the next frame.
 
-<p align="center">
+<div align="center">
 <img src="Images/GreenLEDOnOff.jpg" width="75%">
 <p align="center" style="margin-left:5em;margin-right:5em">
-Spectra with LED on (blue curve) for (a) 17 msec or (b) 4 msec, each immediately followed by a second frame with LED off (orange curve). All frames are  20 msec exposures with no clearing pulses.  The single shift gate pulse at the end of the exposure removes most of the charge and leaves a similar level of residual charge at about 1000 ADU (gain ~ 1e-/ADU).
+Spectra with LED on (blue curve) for (a) 17 msec or (b) 4 msec, each immediately followed by a second frame with LED off (orange curve). All frames are  20 msec exposures with no clearing pulses.  The single shift gate pulse at the end of the exposure removes most of the charge and leaves a similar level of residual charge at about 1000 ADU (gain ~ 1e&minus;/ADU).
 </p>
-</p>
+</div>
 <br>
 
-The following figure shows the residual carry-over as a function of the width of the pulse applied to the shift gate at each of several voltages. This data was collected using our analog board to allow us to vary the voltage applied to the shift gate. We show the fit to an exponential for each voltage.  The floor and exponential follow voltage.  The time constant of the driving circuit is 600pf x 100 ohm = 60nsec for the analog board. We see that at 4V the residual charge plateaus by 1usec.
+The following figure shows the residual carry-over as a function of the width of the pulse applied to the shift gate at each of several voltages. This data was collected using our analog board to allow us to vary the voltage applied to the shift gate. We show the fit to an exponential for each voltage.  The floor and exponential follow voltage.  The time constant of the driving circuit is 600pf &times; 100 ohm = 60nsec for the analog board. We see that at 4V the residual charge plateaus by 1usec.
 
-<p align="center">
+<div align="center">
 <img src="Images/Carryover_time_voltage_Volts.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge is reduced with increasing shift gate pulse width and voltage.
 </p>
-</p>
+</div>
 
-Based on our conceptual model for the pixel we might expect the residual charge floor to follow a "Boltzmann" like curve in the applied voltage.  The next figure shows the floor from the above study versus the voltage of the shift gate pulse.  We see that it does indeed follow a simple exponential in voltage. Drive voltages of 4-5V leave a residual in the range of 6-10 mV or 300-480e<sup>-</sup> which is about 7-12 times dark/read noise.
+Based on our conceptual model for the pixel we might expect the residual charge floor to follow a "Boltzmann" like curve in the applied voltage.  The next figure shows the floor from the above study versus the voltage of the shift gate pulse.  We see that it does indeed follow a simple exponential in voltage. Drive voltages of 4-5V leave a residual in the range of 6-10 mV or 300-480e<sup>&minus;</sup> which is about 7-12 times dark/read noise.
 
-<p align="center">
+<div align="center">
 <img src="Images/FloorVsVoltageVolts.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 The residual charge floor following a single pulse versus shift gate voltage with fit to a Boltzmann.
 </p>
-</p>
+</div>
 
 So far we see that the first pulse ending the exposure removes most of the charge collected in the photodetector leaving a small residual charge.  We know that under dark conditions we eventually see only baseline, i.e. dark noise.  In other words, while the charge collected in the photo-detector region is sufficiently large redistribution under the applied shift gate field is fast.  The self-field evidently helps remove the charge.  But then at small levels of charge we are left with a slower process.  Nonetheless, it is still diffusion under an applied field. We can derive a simple model for that process as follows.
 
-We assume shift-gate (SH) drive voltage, pulse duration, inter-pulse period, temperature, and incident light intensity are all constant. We start with a residual charge $q_0$ in the photodetector. With the next SH pulse, a fraction $R$ is transferred ("readout") to the analog shift register, leaving $(1-R)$ behind:
+We assume shift-gate (SH) drive voltage, pulse duration, inter-pulse period, temperature, and incident light intensity are all constant. We start with a residual charge <em>q</em><sub>0</sub> in the photodetector. With the next SH pulse, a fraction <em>R</em> is transferred ("readout") to the analog shift register, leaving <em>(1-R)</em> behind:
 
-$$\text{Charge read out:}\quad R q_0$$
-$$\text{Charge remaining in pixel:}\quad (1-R) q_0$$
+<div align="center">
+Charge read out: <em>R</em> <em>q</em><sub>0</sub>
+</div>
+<div align="center">
+Charge remaining in pixel: (1-<em>R</em>) <em>q</em><sub>0</sub>
+</div>
 
-Over the next exposure interval $\Delta t$, an additional charge $q_\Delta$ integrates, so before the second readout we have
+Over the next exposure interval &Delta;<em>t</em>, an additional charge <em>q</em><sub>&Delta;</sub> integrates, so before the second readout we have
 
-$$q(1) = (1-R) q_0 + q_\Delta$$
+<div align="center">
+<em>q</em>(1) = (1-<em>R</em>) <em>q</em><sub>0</sub> + <em>q</em><sub>&Delta;</sub>
+</div>
 
-Iterating the retention factor across cycles gives the charge in the well prior to the $N$-th readout:
+Iterating the retention factor across cycles gives the charge in the well prior to the <em>N</em>-th readout:
 
-$$q(N-1) = (1-R)^{N-1} q_0 + \sum_{n=0}^{N-2} (1-R)^n q_\Delta$$
+<div align="center">
+<em>q</em>(<em>N</em>-1) = (1-<em>R</em>)<sup><em>N</em>-1</sup> <em>q</em><sub>0</sub> + &Sigma;<sub><em>n</em>=0..<em>N</em>-2</sub> (1-<em>R</em>)<sup><em>n</em></sup> <em>q</em><sub>&Delta;</sub>
+</div>
 
-Since $1-R < 1$, the geometric series converges and the readout signal takes the form
+Since 1-<em>R</em> &lt; 1, the geometric series converges and the readout signal takes the form
 
-$$S(N) = R (1-R)^{N-1} (q_0 - q_\Delta) + q_\Delta$$
+<div align="center">
+<em>S</em>(<em>N</em>) = <em>R</em> (1-<em>R</em>)<sup><em>N</em>-1</sup> (<em>q</em><sub>0</sub> - <em>q</em><sub>&Delta;</sub>) + <em>q</em><sub>&Delta;</sub>
+</div>
 
 In practice, besides the single-rate recursion we treated so far, we also need to allow for additional detrapping processes with slower components. As an empirical approximation we add a thermal-like decay factor:
 
-$$S(N) = R (1-R)^{N-1} (q_0 - q_\Delta) + q_\Delta e^{-\gamma(N-1)}$$
+<div align="center">
+<em>S</em>(<em>N</em>) = <em>R</em> (1-<em>R</em>)<sup><em>N</em>-1</sup> (<em>q</em><sub>0</sub> - <em>q</em><sub>&Delta;</sub>) + <em>q</em><sub>&Delta;</sub> e<sup>-&gamma;(<em>N</em>-1)</sup>
+</div>
 
 Let's see if the model works. We collected data sets as above using a green LED with our 16 bit sensor board and Teensy 4 controller, and varied the number of pulses to the shift gate, each pulse is 4V and 1usec.  The following figure shows the residual carry-over versus the number of pulses to the shift gate for different values of the LED "on" time and different periods of the shift gate.  We fit each of these to our model.  We see that the curves are largely insensitive to the initial intensity and pulse period, R ranges from 0.44 to 0.54 and γ ranges from 0.082 to 0.10.  For these values, the residual charge carry-over signal should fall below dark noise within 20 pulses of the shift gate.
 
-<p align="center">
+<div align="center">
 <img src="Images/ResidualElectronsVsPulses_CLK1.0usec_Period10usec_20.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge (ghosting) as a function of number shift pulses fit to our model.
 </p>
-</p>
+</div>
 
 For confirmation, the following shows a full scale exposure followed by 20 clearing pulses and the "off" frame, collected as above.  As predicted, the residual charge signal is indeed under the dark noise.
 
-<p align="center">
+<div align="center">
 <img src="Images/GreenLED_17ms_period1e-05secs_clk1e-06secs_CP20.jpg" width="65%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual charge clearance following a full scale, as above (a) LED on and (b) the LED "off" frame following the "on" frame and 20 clearing pulses, 4V, width 1usec, period 10usec.
 </p>
-</p>
+</div>
 
 ### Metrology and residual charge clearance
 
@@ -1421,21 +1428,21 @@ The following data are collected in "pulse mode" with frames launched by the pro
 
 The figure on the left (a) shows spectra collected with 10 clearing pulses.  The figure on the right (b) was collected with 0 clearing pulses.  With 10 clearing pulses (a) we have a repeatable baseline. Setting clearing pulses to 0 in (b) results in an exposure-dependent inter-line pedestal.
 
-<p align="center">
+<div align="center">
 <img src="Images/CFL_PIT_clearance_spectra_260329.jpg" width="90%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 CFL spectra with 200 µm fiber, collected with 10 clearing pulses (a) and with no clearing pulses (b).
 </p>
-</p>
+</div>
 
 The next figures show peak intensity versus exposure time, again with 10 clearing pulses in (a) and 0 clearing pulses in (b).  With even 10 clearing pulses (a), there is a visible low-exposure threshold before the peaks rise to a linear trajectory.  With no clearing pulses (b), the inter-frame carry-over lifts the low-end response and masks the behavior.
 
-<p align="center">
+<div align="center">
 <img src="Images/CFL_PIT_clearance_linearity_260329.jpg" width="90%">
 <p align="center" style="margin-left:5em;margin-right:5em">
 CFL peak height versus exposure time with 200 µm fiber, collected with 10 clearing pulses (a) and with no clearing pulses (b).
 </p>
-</p>
+</div>
 
 Effective residual charge clearance puts the detector in a deterministic starting state for each exposure: any low-intensity trap-filling offset belongs strictly to the current frame. Without effective clearance, the low-intensity response depends on prior frames through inter-frame carry-over, making it much harder to trust where the linear regime begins in sensitive measurements such as Raman spectroscopy ([also see the INL behaviors here](#comparison-to-a-widely-used-commercial-spectrometer)).
 
@@ -1451,24 +1458,24 @@ In this section we revisit the CCD and ADC to fill in some of details and implem
 ### CCD readout
 Let's see how the CCD readout works and what that means for our ADC.  We saw in the preceding how charges move from the pixel to the analog shift register.  Now we have to move charge along the shift register to the sensor output.  We know from the datasheet that we need to drive 4 cycles in the master clock for each pixel we read from the sensor.  So, this  is the classic 4-phase potential well shift method.  The following illustration shows how this works.
 
-In (a) the upper part of the illustration, the shift register has a pattern of four electrodes per pixel, ϕ1​,ϕ2​,ϕ3 and ϕ4​.  The pattern repeats for every pixel along the length of the CCD shift register.  The trick is to form a well under several adjacent electrodes and advance the edges one at a time.  We see this in (b), at t1 we have the well under three electrodes, at t2 the left edge moves, at t3 the right edge moves, and then repeat.  The timing to accomplish this is shown in (c).  This is sometimes described as a peristaltic pump for charge.  Charge Transfer Efficiency (CTE) along the array is very high even after repeating this 3694 times to read the entire array.
+In (a) the upper part of the illustration, the shift register has a pattern of four electrodes per pixel, &phi;<sub>1</sub>, &phi;<sub>2</sub>, &phi;<sub>3</sub>, and &phi;<sub>4</sub>.  The pattern repeats for every pixel along the length of the CCD shift register.  The trick is to form a well under several adjacent electrodes and advance the edges one at a time.  We see this in (b), at t1 we have the well under three electrodes, at t2 the left edge moves, at t3 the right edge moves, and then repeat.  The timing to accomplish this is shown in (c).  This is sometimes described as a peristaltic pump for charge.  Charge Transfer Efficiency (CTE) along the array is very high even after repeating this 3694 times to read the entire array.
 
-<p align="center">
+<div align="center">
 <img src="Images/CCD-4cycle-diagram-annotated.jpg" width=60%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 4-Cycle CCD charge shift register; (a) electrode pattern, (b) "peristaltic" charge transfer and (c) clocking sequence.
 Homework #1:  What is the next pattern at t4 in (b).  Homework #2: Show how (c) gives rise to (b).
 </p>
-</p>
+</div>
 
-At end of the CCD charge shift register, we have to hold the charge for four clock cycles on a sample and hold capacitor and convert it to a voltage.  The classic circuit for this is shown in the following [as described in the classic paper by J R Janesick et al, Opt Eng 26(8) pp 692-714 (1987)].  (Toshiba shows this as a black box with a 0.5K resistor in series with the output.)  Negative charge carriers (blue) come from the end of the shift register on to the capacitor.  An N-MOSFET follower then gives us a voltage at the output pin.  The other MOSFET resets the capacitor to $V_{os}$ between pixels.  The output waveform from the datasheet is shown in the lower right corner and we now understand why the output is a negative going voltage from a positive $V_{os}$.
+At end of the CCD charge shift register, we have to hold the charge for four clock cycles on a sample and hold capacitor and convert it to a voltage.  The classic circuit for this is shown in the following [as described in the classic paper by J R Janesick et al, Opt Eng 26(8) pp 692-714 (1987)].  (Toshiba shows this as a black box with a 0.5K resistor in series with the output.)  Negative charge carriers (blue) come from the end of the shift register on to the capacitor.  An N-MOSFET follower then gives us a voltage at the output pin.  The other MOSFET resets the capacitor to <em>V</em><sub>os</sub> between pixels.  The output waveform from the datasheet is shown in the lower right corner and we now understand why the output is a negative going voltage from a positive <em>V</em><sub>os</sub>.
 
-<p align="center">
+<div align="center">
 <img src="Images/CCD-output-stage-with-output.jpg" width=50%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Classic CCD sensor output stage, dual mosfet follower and reset. 
 </p>
-</p>
+</div>
 
 For convenience, here is a sketch of the first stage in our analog front end circuit where we convert the sensor output to a differential pair.  We use two OPAMPs (or a dual package) with one configured as a follower and the second as a shift and invert.
 
@@ -1478,56 +1485,56 @@ For convenience, here is a sketch of the first stage in our analog front end cir
 
 Now let's look at the timing for reading the CCD output.  The following scope screen shows the master clock (CLK) on channel 1 (yellow), the integration clear gate (ICG) on channel 2 (blue), the positive copy of the CCD output signal on channel 3 (purple) and the conversion start (CNVST) signal to the ADC on channel 4 (green).  This is a four channel scope so we don't have a lead for the shift gate. But, it is the combined SH & ICG that starts the readout. As described above, we have a new pixel at the leading edge of every fourth clock pulse. The CNVST is timed to start the SAR at just 100nsecs before the next clock at end of the pixel.  We will see why this is important in the next section.
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304_Timings_Output_2.jpg" width=50%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Scope trace, inverted-shifted sensor output purple, CNVST green, ICG blue, and master clock yellow.  A new pixel arrives at every fourth clock. CNVST is timed to start the SAR  just before the next clock.
 </p>
-</p>
+</div>
 
 ### ADC internals
 
-Now, let's take a look at what is happening inside the ADC and learn why the CNVST timing that we just described in the preceding section is important.  Here is a model for what is inside of a typical SAR type ADC.  Whereas earlier we showed an equivalent circuit with a single sampling capacitor, the actual circuit for an n-bit SAR involves a bank of capacitors of values $C_0$ through $C_n = 2^{n-1} C_0$. The sampling switch is still with us, and labeled "S" in the diagram but it also involves switches on each of the capacitors.
+Now, let's take a look at what is happening inside the ADC and learn why the CNVST timing that we just described in the preceding section is important.  Here is a model for what is inside of a typical SAR type ADC.  Whereas earlier we showed an equivalent circuit with a single sampling capacitor, the actual circuit for an <em>n</em>-bit SAR involves a bank of capacitors of values <em>C</em><sub>0</sub> through <em>C<sub>n</sub></em> = 2<sup><em>n</em>&minus;1</sup> <em>C</em><sub>0</sub>. The sampling switch is still with us, and labeled "S" in the diagram but it also involves switches on each of the capacitors.
 
-<p align="center">
+<div align="center">
 <img src="Images/ADC-DAC.jpg" width=50%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Sketch of ADC internals with DAC and successive approximation engine.
 </p>
-</p>
+</div>
 
  Here is how it works.
 
-- Step 1: "S" is closed and all of the capacitors are switched onto $V_{in}$.  The capacitors charge up to a total $Q = C_{total} \times V_{in}$.  The top plate is at ground and so the charge is actually $-Q$.
+- Step 1: "S" is closed and all of the capacitors are switched onto <em>V</em><sub>in</sub>.  The capacitors charge up to a total <em>Q</em> = <em>C</em><sub>total</sub> &times; <em>V</em><sub>in</sub>.  The top plate is at ground and so the charge is actually &minus;<em>Q</em>.
 - Step 2: At the conversion start signal, "S" opens and the negative charge is trapped on the top plate.
-- Step 3: The SAR logic begins, the bottom plate switches are flipped one by one to $V_{ref}$.  At each step the voltage on the top plate becomes $V_{+} = -V_in + V_{ref}\sum a_{m}/2^m$,  where $a_m = 1,0$ depending on the switch position.  The comparator detects this as greater than or less than 0, leaves the switch set or not accordingly, and moves to the next switch.
+- Step 3: The SAR logic begins, the bottom plate switches are flipped one by one to <em>V</em><sub>ref</sub>.  At each step the voltage on the top plate becomes <em>V</em><sub>+</sub> = &minus;<em>V</em><sub>in</sub> + <em>V</em><sub>ref</sub>&Sigma;<sub><em>m</em></sub> <em>a<sub>m</sub></em>/2<sup><em>m</em></sup>,  where <em>a<sub>m</sub></em> = 1,0 depending on the switch position.  The comparator detects this as greater than or less than 0, leaves the switch set or not accordingly, and moves to the next switch.
 
 (The above is sufficient for the present discussion. As an exercise, the reader can try to invent a scheme to accomplish this with a single ended supply or a differential input.)
 
 For a 4 bit ADC, the process might look something like this.  Notice that the internal clock for the ADC SAR engine has to run at least as fast as the number of bits n times the sample rate.
 
-<p align="center">
+<div align="center">
 <img src="Images/Successive-approximation_ADC_example_working_value_1.jpg" width=50%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 SAR engine stepwise determination of a digital representation.<br>
 From https://en.wikipedia.org/wiki/File:Successive-approximation_ADC_example_working_value_1.svg<br>Public Domain via CC0 1.0.
 </p>
-</p>
+</div>
 
 ### Voltage reference stability: Virtual buffering
-It is easy to see that the output from the SAR is going to depend on the $V_{ref}$, and that there can be a sizable kickback in the circuit that supplies $V_{ref}$ especially when the switch closes to connect $V_{ref}$ to the first capacitor (the largest one in the array).  Added to that, some ADCs go into standby or power down and then wake up on the first CNVST pulse.  That is a less ideal situation for our case involving a CCD where we alternate between exposure and readout.  Buffering the reference voltage would provide some mitigation for this.  But a more complete solution - idling the CNVST between readouts - can act as a virtual buffer to provide electrical as well as thermal stability with the ADC in its ready to go state.
+It is easy to see that the output from the SAR is going to depend on the <em>V</em><sub>ref</sub>, and that there can be a sizable kickback in the circuit that supplies <em>V</em><sub>ref</sub> especially when the switch closes to connect <em>V</em><sub>ref</sub> to the first capacitor (the largest one in the array).  Added to that, some ADCs go into standby or power down and then wake up on the first CNVST pulse.  That is a less ideal situation for our case involving a CCD where we alternate between exposure and readout.  Buffering the reference voltage would provide some mitigation for this.  But a more complete solution - idling the CNVST between readouts - can act as a virtual buffer to provide electrical as well as thermal stability with the ADC in its ready to go state.
 
-Proof is in the pudding.  Here is the "before and after" implementing a CNVST idle engine.  This is the ADC output converted to voltage scale at the sensor for easy comparison to our noise data. The x axis is time as pixel number $n \times 4 \times  \text{clock period}$. Without idling the CNVST, we see ringing.  When we idle the CNVST, the ringing disappears.  We will come back to this when we present the timing engine.
+Proof is in the pudding.  Here is the "before and after" implementing a CNVST idle engine.  This is the ADC output converted to voltage scale at the sensor for easy comparison to our noise data. The <em>x</em> axis is time as pixel number <em>n</em> &times; 4 &times; clock period. Without idling the CNVST, we see ringing.  When we idle the CNVST, the ringing disappears.  We will come back to this when we present the timing engine.
 
-<p align="center">
+<div align="center">
 <img src="Images/RingingResolution.jpg" width=60%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Wakeup ringing in the ADC is resolved by idling the CNVST. (a) Ringing appears on exiting standby. (b) No ringing with the CNVST pin idling to maintain stability in the voltage reference system. Then CNVST is re-synchronized to the master clock during the ICG pulse.
 </p>
-</p>
+</div>
 
 ### CCD-ADC interaction: When to SAR and when not to SAR
-In the above we see that moving charge along the CCD register to the output entails driving four sets of gates times 3694 pixels.  The input is the master clock but this is a logic input, internally the device is driving four large capacitances.  They are driven in pairs, ϕ1 goes high when ϕ3 goes low, etc.  But nonetheless and unavoidably some of this appears on the power and ground planes.  And that is a path to effect the result produced by the SAR if it is in the midst of a conversion when the next shift gate happens. Again "proof is in the pudding".
+In the above we see that moving charge along the CCD register to the output entails driving four sets of gates times 3694 pixels.  The input is the master clock but this is a logic input, internally the device is driving four large capacitances.  They are driven in pairs, &phi;<sub>1</sub> goes high when &phi;<sub>3</sub> goes low, etc.  But nonetheless and unavoidably some of this appears on the power and ground planes.  And that is a path to effect the result produced by the SAR if it is in the midst of a conversion when the next shift gate happens. Again "proof is in the pudding".
 
 The following shows the residuals from fitting a series of intensities and exposures times from a comparatively stable green LED, under two settings for the timing of the CNVST relative to the clock, -100nsec and -300nsec. The SAR runs until 700 nsecs following the CNVST pulse and we are running the CCD from a 600nsec clock.
 
@@ -1535,12 +1542,12 @@ In the first graph the CNVST pulse occurs at 100 nsecs prior to the next clock a
 
 In the second condition, the CNVST pulse is positioned 300 nsec prior to the clock.  Here we do see a significant hump in the residuals and it is easy to imagine how it might reflect a disturbance from the CCD clock.  We find that this is a repeatable result.
 
-<p align="center">
+<div align="center">
 <img src="Images/CNVST_Timing_INL_6e-07sec_4000_well.jpg" width=50%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Residual error as a function of well usage, with CNVST at -100nsec and -300nsec relative to the pixel transition.
 </p>
-</p>
+</div>
 
 ## Orchestration and the "Idling Engine" State Machine
 To achieve nanosecond-level determinism, eliminate the “ghosting” artifacts common in CCD systems, and achieve stable linear response in the complete path from sensor to ADC, this architecture—rather than relying on simple software-triggered loops—instead utilizes a Hardware-Locked State Machine based on the i.MX RT1062’s FlexPWM modules.
@@ -1561,42 +1568,42 @@ Our approach utilizes the "Idling Engine" concept: the timing engines run contin
 
 The system utilizes four submodules of a single FlexPWM module to implement the CLK, SH, ICG, and CNVST signals, with dedicated state engines managing the transitions. The following flowcharts document the initiation and hand-off logic for these engines.
 
-<p align="center">
+<div align="center">
 <img src="Images/Start-logic_flowchart.jpg" width=90%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 Start logic supports command triggered initiation.
 </p>
-</p>
+</div>
 
-<p align="center">
+<div align="center">
 <img src="Images/SH_ISR_flowchart.jpg" width=40%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 The shift gate ISR serves as the exposure and SH idle controller with hand-off to ICG to initiate readout.
 </p>
-</p>
+</div>
 
-<p align="center">
+<div align="center">
 <img src="Images/ICG_ISR_flowchart.jpg" width=40%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 The integration clear gate ISR occurs only at the end of an exposure, on the leading edge sets up the CNVST signal and readout and launches the readout on the trailing edge.
 </p>
-</p>
+</div>
 
-<p align="center">
+<div align="center">
 <img src="Images/CNVST_ISR_flowchart.jpg" width=90%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 The conversion start ISR fires for each pixel to assert the CNVST pin and command a 16 bit read over SPI, and implements the logic and actions for end of frame and end of frameset.
 </p>
-</p>
+</div>
 
 The resulting idle patterns are shown in the following. Note the resynchronization of the CNVST signal (green) prior to start of readout initiated from the ICG (blue) and the idle pattern in SH (purple) suspended during exposure and again during readout.  The clock signal (yellow) runs on the scale of MHz while the display on the scale of 100KHz.
 
-<p align="center">
+<div align="center">
 <img src="Images/TCD1304_Timings_Idling_2.jpg" width=40%>
 <p align="center" style="margin-left:5em;margin-right:5em">
 CNVST and SH idle signals maintained by the FlexPWM and state engines.
 </p>
-</p>
+</div>
 
 
 
