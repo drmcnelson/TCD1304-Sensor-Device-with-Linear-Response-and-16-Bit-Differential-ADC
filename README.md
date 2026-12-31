@@ -502,6 +502,9 @@ Please feel to send questions by email.  And, don't forget to click the "Sponsor
 This repository contains the complete ecosystem required to build, validate and use the system:
 
 - Hardware: Fab files (gerbers, drill and place files and BOM).
+  - SPI sensor board · [Schematic (PDF)](Electrical_Designs/TCD1304_SPI_Rev0.2b/TCD1304_SPI_EasyBUild.pdf) · [PCB layers in ECAD Forge](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fdrmcnelson%2FTCD1304-Sensor-Device-with-Linear-Response-and-16-Bit-Differential-ADC%2Fblob%2Fmain%2FElectrical_Designs%2FTCD1304_SPI_Rev0.2b%2FTCD1304_SPI_Rev2EB_Fab250619.zip&view=pcb)
+  - Analog board · [Schematic (PDF)](Electrical_Designs/TCD1304_Analog/TCD1304_Analog.pdf) · [PCB layers in ECAD Forge](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fdrmcnelson%2FTCD1304-Sensor-Device-with-Linear-Response-and-16-Bit-Differential-ADC%2Fblob%2Fmain%2FElectrical_Designs%2FTCD1304_Analog%2FTCD1304_Analog_Fab_251125.zip&view=pcb)
+  - All-in-One FlexPWM (earlier design) · [Schematic (PDF)](Electrical_Designs/TCD1304_All-In-One_FlexPWM/TCD1304_All-in-One.pdf) · [PCB layers in ECAD Forge](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2Fdrmcnelson%2FTCD1304-Sensor-Device-with-Linear-Response-and-16-Bit-Differential-ADC%2Fblob%2Fmain%2FElectrical_Designs%2FTCD1304_All-In-One_FlexPWM%2FTCD1304_All-in-One_FlexPWM_FAB_250808.zip&view=pcb)
 
 - Firmware: An Arduino-compatible "sketch" and a high-performance header-only C++ library.
 
